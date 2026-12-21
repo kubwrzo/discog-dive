@@ -111,7 +111,11 @@ main{padding-bottom:110px}
 .nx b{font:800 26px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere}
 .nx span{font-size:12px;color:var(--muted)}
 .next .btn{height:auto;padding:0 14px}
-.qrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.qrow{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.qrow2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.nx em{font-style:normal;color:var(--fg);font-weight:600}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;margin:2px 0}
+.chk input{width:22px;height:22px;accent-color:var(--fg);padding:0}
 .qn{font:600 13px var(--mono);color:var(--muted);text-align:center}
 .qname{font-weight:600;overflow-wrap:anywhere}
 .qname small{display:block;color:var(--muted);font-weight:400;font-size:12px}
@@ -302,16 +306,17 @@ const tierVars = t => `--c:var(--t${t});--f:var(--f${t})`;
 const coverSrc = r => { const c = r.cover || ''; return c.startsWith('asset:') ? '/_blob/' + c.slice(6) : (c.startsWith('data:image/') || c.startsWith('https://')) ? c : ''; };
 const initials = t => (t.match(/[\p{L}\p{N}]/gu) || ['?']).slice(0, 2).join('');
 const prog = b => { const t = b.releases.length, r = ratedOf(b).length; return { t, r, left:t - r, state: !t || r === t ? 'full' : r === 0 ? 'queued' : 'part' }; };
-const progChip = (b, long) => { const p = prog(b); return p.state === 'part' ? `<span class="tprog" title="${p.left} still to rate">${long ? p.left + ' to rate · ' : ''}${p.r}/${p.t}</span>` : p.state === 'queued' ? `<span class="tprog q" title="Not rated yet">QUEUED</span>` : ''; };
+const progChip = (b, queued) => { const p = prog(b); return p.state === 'part' ? `<span class="tprog" title="${p.left} still to rate">${p.r}/${p.t}</span>` : p.state === 'queued' ? (queued ? `<span class="tprog q" title="In your queue, not rated yet">QUEUED</span>` : `<span class="tprog" title="Not rated yet">0/${p.t}</span>`) : ''; };
 const ZOOM = [ // tile px, name font, score font, padding, radius, name lines
   [48, 9, 7, 3, 9, 3, 32, 20], [60, 11, 8, 4, 10, 3, 38, 24], [76, 13, 9, 5, 12, 4, 42, 28], [96, 15, 10, 7, 14, 4, 46, 32], [124, 19, 12, 8, 16, 4, 46, 32]];
 const zoomLevel = () => { const z = Number(S.settings.zoom); return Number.isInteger(z) && z >= 0 && z <= 4 ? z : 3; };
 const zoomVars = l => { const [w, f, sf, pd, rd, cl, lw, lf] = ZOOM[l]; return `--tw:${w}px;--tnf:${f}px;--tsf:${sf}px;--tpad:${pd}px;--trad:${rd}px;--tcl:${cl};--tlw:${lw}px;--tlf:${lf}px`; };
-function queueIds() {
-  const un = Object.entries(S.bands).filter(([, b]) => b.releases.length && avg(b) === null).map(([id]) => id);
-  const q = S.settings.queue || [], rank = id => { const i = q.indexOf(id); return i < 0 ? 1e9 : i; };
-  return un.map((id, k) => [id, k]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]);
-}
+function queueIds() { return (S.settings.queue || []).filter((id, i, arr) => S.bands[id] && arr.indexOf(id) === i && prog(S.bands[id]).left > 0); }
+const inQ = id => queueIds().includes(id);
+function nextRel(b) { return b.releases.slice().sort(chrono).find(r => typeof r.score !== 'number') || null; }
+function syncQueue() { const q = queueIds(), cur = S.settings.queue || []; if (q.length !== cur.length || q.some((x, i) => x !== cur[i])) S.settings = { ...S.settings, queue:q }; }
+function queueAdd(id, top) { const q = queueIds().filter(x => x !== id); top ? q.unshift(id) : q.push(id); S.settings = { ...S.settings, queue:q }; save(); }
+function queueRemove(id) { S.settings = { ...S.settings, queue: queueIds().filter(x => x !== id) }; save(); }
 const bandPic = b => { const r = b.picRid && b.releases.find(x => x.id === b.picRid); return r ? coverSrc(r) : ''; };
 const coverHTML = r => coverSrc(r)
   ? `<img class="cov" src="${esc(coverSrc(r))}" alt="" loading="lazy" data-ph="${esc(initials(r.title))}">`
@@ -328,7 +333,7 @@ async function writeNow() {
   try { await idbPut({ bands: S.bands, settings: S.settings }); }
   catch (e) { toast('Could not save on this phone. Storage may be full or blocked.'); }
 }
-function save() { clearTimeout(saveT); saveT = setTimeout(writeNow, 300); }
+function save() { syncQueue(); clearTimeout(saveT); saveT = setTimeout(writeNow, 300); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveT) { clearTimeout(saveT); writeNow(); } });
 
 /* ---------- routing ---------- */
@@ -390,17 +395,18 @@ function viewTiers(app) {
   if (!all.length) { app.innerHTML = emptyLibrary(); return; }
   const rated = all.filter(x => x.a !== null).sort((x, y) => y.a - x.a || x.b.name.localeCompare(y.b.name));
   const unrated = all.filter(x => x.a === null).sort((x, y) => x.b.name.localeCompare(y.b.name));
-  const qids = queueIds(), nextId = qids[0] || null, qr = id => { const i = qids.indexOf(id); return i < 0 ? 1e9 : i; };
+  const qids = queueIds(), qset = new Set(qids), nextId = qids[0] || null, qr = id => { const i = qids.indexOf(id); return i < 0 ? 1e9 : i; };
   unrated.sort((x, y) => qr(x.id) - qr(y.id) || x.b.name.localeCompare(y.b.name));
   const nrel = rated.reduce((s, x) => s + ratedOf(x.b).length, 0);
   const th = S.settings.th;
   const q2 = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
   const range = [`≥${q2(th[0])}`, `≥${q2(th[1])}`, `≥${q2(th[2])}`, `≥${q2(th[3])}`, `<${q2(th[3])}`];
-  const tile = x => { const pic = bandPic(x.b), p = prog(x.b); return `<button class="tile${pic ? ' pic' : ''}${p.state === 'queued' ? ' queued' : ''}" style="--h:${hue(x.b.name)}" data-a="go" data-go="band-${x.id}" aria-label="${esc(x.b.name)}${p.state === 'full' ? '' : ', ' + p.r + ' of ' + p.t + ' releases rated'}">${pic ? `<img class="pimg" src="${esc(pic)}" alt="">` : ''}<span class="tn">${esc(x.b.name)}</span><span class="tf">${x.id === nextId && p.state === 'queued' ? '<span class="tprog q next">NEXT</span>' : progChip(x.b)}<span class="ts">${x.a === null ? (p.state === 'queued' ? '0/' + p.t : '–') : f2(x.a)}</span></span></button>`; };
+  const tile = x => { const pic = bandPic(x.b), p = prog(x.b), inq = qset.has(x.id), qd = p.state === 'queued' && inq; return `<button class="tile${pic ? ' pic' : ''}${qd ? ' queued' : ''}" style="--h:${hue(x.b.name)}" data-a="go" data-go="band-${x.id}" aria-label="${esc(x.b.name)}${p.state === 'full' ? '' : ', ' + p.r + ' of ' + p.t + ' releases rated'}${inq ? ', in queue' : ''}">${pic ? `<img class="pimg" src="${esc(pic)}" alt="">` : ''}<span class="tn">${esc(x.b.name)}</span><span class="tf">${x.id === nextId && qd ? '<span class="tprog q next">NEXT</span>' : progChip(x.b, inq)}<span class="ts">${x.a === null ? (p.state === 'queued' ? '0/' + p.t : '–') : f2(x.a)}</span></span></button>`; };
   let html = '';
   if (all.some(x => x.b.example)) html += `<div class="banner">Example bands with made-up scores. <button data-a="rmEx">Remove examples</button></div>`;
-  if (nextId) { const nb = S.bands[nextId], c = nb.releases.length;
-    html += `<div class="next"><button class="nx" data-a="go" data-go="band-${nextId}"><small>Up next</small><b>${esc(nb.name)}</b><span>Next discography in your queue · ${c} release${c === 1 ? '' : 's'} to rate</span></button>${qids.length > 1 ? `<button class="btn" data-a="queue">Queue<br>${qids.length}</button>` : ''}</div>`; }
+  if (nextId) { const nb = S.bands[nextId], p = prog(nb), nr = nextRel(nb);
+    html += `<div class="next"><button class="nx" data-a="go" data-go="band-${nextId}"><small>Up next</small><b>${esc(nb.name)}</b><span>${nr ? `Next to rate: <em>${esc(nr.title)}</em>${nr.year ? ' (' + nr.year + ')' : ''} · ` : ''}${p.r ? `${p.r} of ${p.t} rated` : `${p.t} release${p.t === 1 ? '' : 's'}`}</span></button><button class="btn" data-a="queue">Queue<br>${qids.length}</button></div>`; }
+  else if (all.some(x => prog(x.b).left > 0)) html += `<div class="next"><button class="nx" data-a="queue"><small>Queue</small><b>Nothing queued</b><span>Tap to pick the next band to dive into</span></button></div>`;
   if (S.covJob) html += `<div class="banner">Fetching covers… ${S.covJob.done} of ${S.covJob.total}</div>`;
   const zl = zoomLevel();
   html += `<div class="statrow"><p class="stat">${rated.length} rated band${rated.length === 1 ? '' : 's'} · ${nrel} rated release${nrel === 1 ? '' : 's'}</p>
@@ -410,7 +416,7 @@ function viewTiers(app) {
     html += `<section class="tier" aria-label="Tier ${t}"><div class="tl" style="${tierVars(t)}"><b>${t}</b><small>${range[i]}</small></div>
       <div class="tiles">${list.length ? list.map(tile).join('') : '<span class="none">No bands</span>'}</div></section>`;
   });
-  if (unrated.length) html += `<section class="tier" aria-label="Not rated"><div class="tl" style="--c:var(--surface2);--f:var(--muted)"><b>–</b><small>QUEUE</small></div><div class="tiles">${unrated.map(tile).join('')}</div></section>`;
+  if (unrated.length) html += `<section class="tier" aria-label="Not rated"><div class="tl" style="--c:var(--surface2);--f:var(--muted)"><b>–</b><small>UNRATED</small></div><div class="tiles">${unrated.map(tile).join('')}</div></section>`;
   app.innerHTML = `<div class="zl z${zl}" style="${zoomVars(zl)}">${html}</div>`;
 }
 
@@ -421,6 +427,7 @@ function viewAll(app) {
 }
 function fillAZ() {
   const q = S.q.trim().toLowerCase();
+  const qset = new Set(queueIds());
   const items = Object.entries(S.bands).map(([id, b]) => ({ id, b, a: avg(b) })).filter(x => !q || x.b.name.toLowerCase().includes(q));
   const byName = (x, y) => x.b.name.localeCompare(y.b.name, undefined, { sensitivity:'base' });
   const rated = items.filter(x => x.a !== null).sort(byName), unrated = items.filter(x => x.a === null).sort(byName);
@@ -428,7 +435,7 @@ function fillAZ() {
     const sub = [x.b.country, x.b.formed ? `${x.b.formed}–${x.b.disbanded || 'present'}` : ''].filter(Boolean).join(' · ');
     return `<button class="arow" data-a="go" data-go="band-${x.id}"><span class="mini" style="--h:${hue(x.b.name)}">${bandPic(x.b) ? `<img src="${esc(bandPic(x.b))}" alt="">` : esc(initials(x.b.name).slice(0, 1))}</span>
       <span><span class="an">${esc(x.b.name)}</span><br><span class="sub">${esc(sub)}</span></span>
-      <span class="ar" style="${x.a === null ? '' : tierVars(tierOf(x.a)) + ';color:var(--c)'}">${progChip(x.b)}${x.a === null ? '–' : f2(x.a)}</span></button>`;
+      <span class="ar" style="${x.a === null ? '' : tierVars(tierOf(x.a)) + ';color:var(--c)'}">${progChip(x.b, qset.has(x.id))}${x.a === null ? '–' : f2(x.a)}</span></button>`;
   };
   let html = '', last = '';
   rated.forEach(x => { const L = (x.b.name.normalize('NFD')[0] || '#').toUpperCase(); const k = /[A-Z]/.test(L) ? L : '#'; if (k !== last) { html += `<div class="letter">${k}</div>`; last = k; } html += row(x); });
@@ -440,11 +447,13 @@ function viewBand(app, id) {
   const b = S.bands[id];
   if (!b) { app.innerHTML = `<div class="empty"><h2>Band not found</h2><button class="btn" data-a="go" data-go="">Back to tiers</button></div>`; return; }
   const a = avg(b), n = ratedOf(b).length, t = a === null ? null : tierOf(a);
+  const qd = inQ(id), pg = prog(b), nr = nextRel(b);
+  const qbtns = pg.left > 0 ? `<div class="btnrow" style="margin-top:10px">${qd ? `<button class="btn" data-a="qrem" data-id="${id}">Remove from queue</button>${queueIds()[0] !== id ? `<button class="btn" data-a="qtop" data-id="${id}">Make next</button>` : ''}` : `<button class="btn primary" data-a="qadd" data-id="${id}">Add to queue</button>`}</div>` : '';
   const facts = [['Country', b.country || '–'], ['Formed', b.formed || '–'], b.disbanded ? ['Disbanded', b.disbanded] : ['Status', 'Active']];
   const relRow = r => {
     const sc = typeof r.score === 'number';
     return `<div class="rel"><button class="rbtn" data-a="editRel" data-rid="${r.id}" aria-label="Edit ${esc(r.title)}">${coverHTML(r)}</button>
-      <button class="rbtn" data-a="editRel" data-rid="${r.id}"><div class="rt">${esc(r.title)}</div><div class="rs">${[r.year || 'Year unknown', S.bview === 'chrono' ? r.type : ''].filter(Boolean).join(' · ')}</div></button>
+      <button class="rbtn" data-a="editRel" data-rid="${r.id}"><div class="rt">${esc(r.title)}</div><div class="rs">${[r.year || 'Year unknown', S.bview === 'chrono' ? r.type : ''].filter(Boolean).join(' · ')}${qd && nr && r.id === nr.id ? ' <span class="tprog next" style="margin-left:4px">NEXT</span>' : ''}</div></button>
       <button class="score ${sc ? '' : 'un'}" data-a="score" data-rid="${r.id}" style="${sc ? tierVars(tierOf(r.score)) : ''}" aria-label="Score for ${esc(r.title)}">${sc ? f1(r.score) : '–'}</button></div>`;
   };
   const rels = b.releases.slice().sort(chrono);
@@ -454,8 +463,8 @@ function viewBand(app, id) {
   else TYPES.forEach(ty => { const g = rels.filter(r => r.type === ty); if (g.length) list += `<div class="grp"><span>${ty === 'Other' ? ty : ty + 's'}</span><span>${g.length}</span></div>` + g.map(relRow).join(''); });
   app.innerHTML = `<div class="bhead">${bandPic(b) ? `<img class="bpic" src="${esc(bandPic(b))}" alt="">` : ''}<h1 class="bname">${esc(b.name)}</h1></div>
     <div class="hero"><div class="big">${a === null ? '–' : f2(a)}<small>/5</small></div>
-      <div>${t ? `<span class="chip" style="${tierVars(t)}">${t} tier</span>` : ''}<div class="sub" style="margin-top:6px">${n} of ${b.releases.length} release${b.releases.length === 1 ? '' : 's'} rated</div>${prog(b).state === 'full' ? '' : `<div style="margin-top:8px"><span class="tprog${prog(b).state === 'queued' ? ' q' : ''}">${prog(b).state === 'queued' ? 'QUEUED · ' : ''}${prog(b).left} left to rate</span>${prog(b).state === 'queued' && queueIds()[0] !== id ? ` <button class="btn" style="height:32px;padding:0 10px;font-size:13px;margin-left:6px" data-a="qtop" data-id="${id}">Make next</button>` : ''}</div>`}</div></div>
-    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <div>${t ? `<span class="chip" style="${tierVars(t)}">${t} tier</span>` : ''}<div class="sub" style="margin-top:6px">${n} of ${b.releases.length} release${b.releases.length === 1 ? '' : 's'} rated</div>${pg.state === 'full' ? '' : `<div style="margin-top:8px"><span class="tprog${pg.state === 'queued' && qd ? ' q' : ''}">${pg.state === 'queued' && qd ? 'QUEUED · ' : ''}${pg.left} left to rate</span></div>`}</div></div>
+    ${qbtns}<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     <div class="seg" role="group" aria-label="Release order"><button data-a="seg" data-v="chrono" aria-pressed="${S.bview === 'chrono'}">Chronological</button><button data-a="seg" data-v="type" aria-pressed="${S.bview === 'type'}">By type</button></div>
     ${list}${S.covJob && S.covJob.id === id ? `<div class="note">Fetching covers… ${S.covJob.done} of ${S.covJob.total}</div>` : b.releases.some(r => r.mbid && !r.cover) ? '<button class="btn addrel" data-a="getCovers">Fetch missing covers</button>' : ''}
     <button class="btn addrel" data-a="manage">Add or remove releases</button>
@@ -603,87 +612,24 @@ function settingsSheet() {
 /* ---------- queue ---------- */
 function paintQueue() {
   const el = $('#qlist'); if (!el) return;
-  const ids = queueIds();
-  el.innerHTML = ids.map((id, i) => { const b = S.bands[id], c = b.releases.length;
-    return `<div class="qrow"><span class="qn">${i + 1}</span><span class="qname">${esc(b.name)}<small>${c} release${c === 1 ? '' : 's'}${b.country ? ' · ' + esc(b.country) : ''}</small></span>
+  const ids = queueIds(), qs = new Set(ids);
+  const nx = b => { const r = nextRel(b); return r ? `Next: ${esc(r.title)}${r.year ? ' (' + r.year + ')' : ''}` : ''; };
+  let h = ids.map((id, i) => { const b = S.bands[id], p = prog(b);
+    return `<div class="qrow"><span class="qn">${i + 1}</span><span class="qname">${esc(b.name)}<small>${nx(b)}</small><small>${p.r} of ${p.t} rated</small></span>
       <button class="btn" data-a="qmove" data-id="${id}" data-d="top" ${i === 0 ? 'disabled' : ''} aria-label="Move ${esc(b.name)} to the front">Top</button>
       <button class="ico" data-a="qmove" data-id="${id}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move ${esc(b.name)} up">${I.up}</button>
-      <button class="ico" data-a="qmove" data-id="${id}" data-d="1" ${i === ids.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(b.name)} down">${I.down}</button></div>`; }).join('') || '<p class="hint">Nothing queued. Bands with no rated releases show up here.</p>';
+      <button class="ico" data-a="qmove" data-id="${id}" data-d="1" ${i === ids.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(b.name)} down">${I.down}</button>
+      <button class="ico" data-a="qrem" data-id="${id}" aria-label="Remove ${esc(b.name)} from the queue">${I.x}</button></div>`; }).join('') || '<p class="hint">Nothing in the queue.</p>';
+  const more = Object.entries(S.bands).filter(([id, b]) => !qs.has(id) && prog(b).left > 0).sort((x, y) => x[1].name.localeCompare(y[1].name));
+  if (more.length) h += '<h3>Not in the queue</h3>' + more.map(([id, b]) => { const p = prog(b);
+    return `<div class="qrow2"><span class="qname">${esc(b.name)}<small>${p.r} of ${p.t} rated</small></span><button class="btn" data-a="qadd" data-id="${id}">Add</button></div>`; }).join('');
+  el.innerHTML = h;
 }
 function moveInQueue(id, d) {
   const ids = queueIds(), i = ids.indexOf(id); if (i < 0) return;
   ids.splice(i, 1);
   ids.splice(d === 'top' ? 0 : Math.max(0, Math.min(ids.length, i + Number(d))), 0, id);
   S.settings = { ...S.settings, queue: ids }; save();
-}
-
-/* ---------- manage releases ---------- */
-function manageSheet(bid) {
-  const b = S.bands[bid]; if (!b) return;
-  const keep = new Set(b.releases.map(r => r.id)), pick = new Set();
-  let extra = null, artistRes = null, msg = '', busy = '', armed = false, root = null, xf = new Set(), xlim = 150;
-  const live = () => root && document.body.contains(root);
-  const exists = r => b.releases.some(x => (r.mbid && x.mbid === r.mbid) || (x.title.toLowerCase() === r.title.toLowerCase() && x.type === r.type));
-  const rels = b.releases.slice().sort(chrono);
-  const line = r => [r.year || 'Year unknown', r.type, typeof r.score === 'number' ? 'rated ' + f1(r.score) : ''].filter(Boolean).join(' · ');
-  const paint = () => {
-    if (!live()) return;
-    let h = `<h3 style="margin-top:4px">In your list</h3><div id="mkeep">${rels.map(r => `<label class="mrow ${keep.has(r.id) ? '' : 'off'}"><input type="checkbox" data-k="${r.id}" ${keep.has(r.id) ? 'checked' : ''}><span class="mt"><b>${esc(r.title)}</b><small>${esc(line(r))}</small></span></label>`).join('') || '<p class="hint">No releases yet.</p>'}</div>
-      <p class="hint" style="margin-top:6px">Untick a release to remove it when you save.</p><h3>More from MusicBrainz</h3>`;
-    if (busy) h += `<div class="busy"><span class="dots"><i></i><i></i><i></i></span><span>${esc(busy)}</span></div>`;
-    else if (artistRes) h += `<p class="hint">Which one is ${esc(b.name)}?</p><div class="res">${artistRes.map((a, i) => `<button class="resbtn" type="button" data-art="${i}"><b>${esc(a.name)}</b><span>${esc([a.disambiguation, a.type, regionName(a.country) || a.country, a['life-span'] && a['life-span'].begin ? a['life-span'].begin.slice(0, 4) : ''].filter(Boolean).join(' · '))}</span></button>`).join('')}</div>`;
-    else if (extra) {
-      if (!extra.length) h += '<p class="hint">Nothing else listed on MusicBrainz for this band.</p>';
-      else { const vis = extra.map((r, i) => [r, i]).filter(([r]) => xf.has(r.type)), shown = vis.slice(0, xlim), left = vis.length - shown.length;
-        h += `<div class="chips">${chipsHTML(typeCounts(extra), xf, 'data-xt')}</div><div class="btnrow selrow"><button type="button" class="btn" id="xsel">Select shown</button><button type="button" class="btn" id="xdesel">Deselect shown</button></div>
-          <div id="mextra">${shown.map(([r, i]) => `<label class="mrow"><input type="checkbox" data-x="${i}" ${pick.has(i) ? 'checked' : ''}><span class="mt"><b>${esc(r.title)}</b><small>${esc(line(r))}</small></span></label>`).join('') || '<p class="hint" style="padding:8px 0">Nothing in the selected types. Turn on more chips.</p>'}</div>
-          ${left > 0 ? `<button type="button" class="btn" id="xmore" style="margin-top:8px;width:100%">Show ${Math.min(150, left)} more (${left} left)</button>` : ''}<p class="hint" style="margin-top:6px">Tick the ones to add.</p>`; } }
-    else h += `<p class="hint">Missed a release when adding the band, such as an EP, live album or single? Load the full list from MusicBrainz and tick what to add.</p><button class="btn" type="button" id="mload">${b.mbid ? 'Load other releases' : 'Find this band on MusicBrainz'}</button>`;
-    if (msg) h += `<div class="note">${esc(msg)}</div>`;
-    h += `<div class="mfoot"><button class="btn" type="button" id="mcancel">Cancel</button><button class="btn primary" type="button" id="msave"></button></div>`;
-    $('#mg', root).innerHTML = h; label();
-  };
-  const label = () => { const sv = $('#msave', root); if (!sv) return; const rem = rels.length - keep.size; sv.classList.remove('armed'); sv.textContent = pick.size || rem ? `Save${pick.size ? ' · add ' + pick.size : ''}${rem ? ' · remove ' + rem : ''}` : 'Done'; };
-  const loadExtra = async () => {
-    busy = 'Loading releases…'; msg = ''; paint();
-    try { const all = await fetchRGs(b.mbid, (n, t) => { busy = `Loading releases… ${n} of ${t}`; paint(); }); extra = all.filter(r => !exists(r)); pick.clear(); xf = initFilt(extra); xlim = 150; }
-    catch (e) { msg = e && e.http ? `MusicBrainz is busy or refused the request (error ${e.http}). Wait a minute and try again.` : 'Could not reach MusicBrainz. Check your connection and try again.'; }
-    busy = ''; paint();
-  };
-  openSheet('Manage releases', '<div id="mg"></div>', sh => {
-    root = sh; paint();
-    sh.addEventListener('change', e => {
-      const t = e.target; armed = false;
-      if (t.dataset.k) { t.checked ? keep.add(t.dataset.k) : keep.delete(t.dataset.k); t.closest('.mrow').classList.toggle('off', !t.checked); }
-      else if (t.dataset.x) { t.checked ? pick.add(+t.dataset.x) : pick.delete(+t.dataset.x); }
-      label();
-    });
-    sh.addEventListener('click', async e => {
-      const t = e.target.closest('button'); if (!t) return;
-      if (t.id === 'mcancel') { closeSheet(); return; }
-      if (t.dataset.xt) { xf.has(t.dataset.xt) ? xf.delete(t.dataset.xt) : xf.add(t.dataset.xt); xlim = 150; paint(); return; }
-      if (t.id === 'xsel' || t.id === 'xdesel') { extra.forEach((r, i) => { if (xf.has(r.type)) t.id === 'xsel' ? pick.add(i) : pick.delete(i); }); armed = false; paint(); return; }
-      if (t.id === 'xmore') { xlim += 150; paint(); return; }
-      if (t.id === 'mload') {
-        if (b.mbid) { loadExtra(); return; }
-        busy = 'Searching MusicBrainz…'; msg = ''; paint();
-        try { const j = await mbFetch(`https://musicbrainz.org/ws/2/artist/?query=${encodeURIComponent('artist:"' + b.name.replace(/"/g, '') + '"')}&fmt=json&limit=8`); artistRes = j.artists || []; if (!artistRes.length) msg = 'Nothing on MusicBrainz under that name.'; }
-        catch (err) { msg = 'Could not reach MusicBrainz. Check your connection and try again.'; }
-        busy = ''; paint(); return;
-      }
-      if (t.dataset.art !== undefined) { const a = artistRes[+t.dataset.art]; if (!a) return; b.mbid = a.id; save(); artistRes = null; loadExtra(); return; }
-      if (t.id === 'msave') {
-        const rem = b.releases.filter(r => !keep.has(r.id)), rated = rem.filter(r => typeof r.score === 'number').length;
-        if (rated && !armed) { armed = true; t.classList.add('armed'); t.textContent = `Tap again: delete ${rated} rated release${rated === 1 ? '' : 's'}`; return; }
-        b.releases = b.releases.filter(r => keep.has(r.id));
-        if (b.picRid && !keep.has(b.picRid)) delete b.picRid;
-        const added = (extra || []).filter((r, i) => pick.has(i)).map(r => ({ id:r.id, title:r.title, type:r.type, year:r.year, date:r.date, score:null, cover:null, mbid:r.mbid }));
-        b.releases.push(...added); save(); closeSheet(); render();
-        if (added.length) { toast(`Added ${added.length} release${added.length === 1 ? '' : 's'}. Fetching covers…`); fetchCovers(bid).then(n => { if (n) toast(`Got ${n} cover${n === 1 ? '' : 's'}.`); }); }
-        else if (rem.length) toast(`Removed ${rem.length} release${rem.length === 1 ? '' : 's'}.`);
-      }
-    });
-  });
 }
 
 /* ---------- examples ---------- */
@@ -761,6 +707,7 @@ function renderAdd() {
       <label class="f">Country<input data-d="country" value="${esc(d.country)}" autocomplete="off"></label>
       <div class="grid2"><label class="f">Formed<input data-d="formed" inputmode="numeric" maxlength="4" value="${d.formed || ''}"></label>
       <label class="f">Disbanded<input data-d="disbanded" inputmode="numeric" maxlength="4" placeholder="Still active" value="${d.disbanded || ''}"></label></div>
+      <label class="chk"><input type="checkbox" data-q ${d.queue === false ? '' : 'checked'}> Add to my queue</label>
       <div class="grp" style="margin:8px 0 0"><span>Releases</span><span id="dcount"></span></div>
       <input id="fq" type="search" placeholder="Filter by title" autocomplete="off" value="${esc(A.fq)}" aria-label="Filter releases by title">
       <div class="chips" id="dchips" aria-label="Filter by type"></div>
@@ -843,6 +790,7 @@ function saveDraft() {
   const id = 'b' + rand();
   S.bands[id] = { name, country:d.country.trim(), formed:d.formed || null, disbanded:d.disbanded || null,
     releases: d.releases.filter(r => r.include && r.title.trim()).map(r => ({ id:r.id, title:r.title.trim(), type:r.type, year:r.year || null, date: r.date && yearOf(r.date) === r.year ? r.date : (r.year ? String(r.year) : null), score:null, cover:null, mbid:r.mbid || null })), mbid:d.artistMbid || null };
+  if (d.queue !== false) S.settings = { ...S.settings, queue:[...queueIds(), id] };
   save(); S.add = null; toast('Band added. Fetching covers…'); go('band-' + id); fetchCovers(id).then(n => { if (n) toast(`Got ${n} cover${n === 1 ? '' : 's'}.`); });
 }
 
@@ -910,9 +858,11 @@ const actions = {
   navAdd: () => { S.add = newAdd(); if (S.route.v === 'add') { $('#view').innerHTML = ''; render(); } else go('add'); },
   settings: settingsSheet,
   zoom: t => { const z = Math.max(0, Math.min(4, zoomLevel() + Number(t.dataset.d))); S.settings = { ...S.settings, zoom: z }; save(); render(); },
-  queue: () => { openSheet('Queue', '<p class="hint" style="margin-bottom:6px">Bands you have not rated yet, in the order you plan to dive in.</p><div id="qlist"></div>'); paintQueue(); },
+  queue: () => { openSheet('Queue', '<p class="hint" style="margin-bottom:6px">Bands you plan to dive into, in order. A band leaves the queue once every release is rated, or when you remove it.</p><div id="qlist"></div>'); paintQueue(); },
+  qadd: t => { queueAdd(t.dataset.id); toast('Added to the queue.'); paintQueue(); render(); },
+  qrem: t => { queueRemove(t.dataset.id); toast('Removed from the queue.'); paintQueue(); render(); },
   qmove: t => { moveInQueue(t.dataset.id, t.dataset.d); paintQueue(); render(); },
-  qtop: t => { moveInQueue(t.dataset.id, 'top'); render(); toast('Moved to the front of the queue.'); },
+  qtop: t => { queueAdd(t.dataset.id, true); render(); toast('Moved to the front of the queue.'); },
   closeSheet,
   sheetBg: (t, e) => { if (e.target === t) closeSheet(); },
   getCovers: async () => { const n = await fetchCovers(S.route.id); toast(n ? `Got ${n} cover${n === 1 ? '' : 's'}.` : 'No covers found on Cover Art Archive.'); },
@@ -964,6 +914,7 @@ document.addEventListener('error', e => { const i = e.target; if (i && i.tagName
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { S.q = t.value; fillAZ(); return; }
+  if (t.dataset && t.dataset.q !== undefined && S.add && S.add.draft) { S.add.draft.queue = t.checked; return; }
   if (t.id === 'fq' && S.add) { S.add.fq = t.value; S.add.limit = 150; paintDraft(); return; }
   if (t.dataset && t.dataset.d && S.add && S.add.draft) { const k = t.dataset.d; S.add.draft[k] = (k === 'formed' || k === 'disbanded') ? yearOf(t.value) : t.value; }
   else if (t.dataset && t.dataset.f && S.add && S.add.draft) {
@@ -985,6 +936,11 @@ async function boot() {
   S.route = parseHash(); if (S.route.v === 'add') S.add = newAdd();
   S.mode = 'local'; S.live = true;
   try { const j = await idbGet(); if (j) { S.bands = j.bands || {}; Object.values(S.bands).forEach(migrate); if (j.settings && okTh(j.settings.th)) S.settings = { ...S.settings, ...j.settings }; } } catch (e) {}
+  if (S.settings.qv !== 2) { // older versions queued every unrated band automatically; keep that list as the starting queue
+    const old = S.settings.queue || [], rank = id => { const i = old.indexOf(id); return i < 0 ? 1e9 : i; };
+    const un = Object.entries(S.bands).filter(([, b]) => b.releases.length && avg(b) === null).map(([id]) => id);
+    S.settings = { ...S.settings, qv:2, queue: un.map((id, k) => [id, k]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(x => x[0]) }; save();
+  }
   S.loaded = true; render();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

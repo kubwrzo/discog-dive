@@ -11,7 +11,7 @@ It runs entirely in your browser. There is no account, no server and no tracking
 - **Tier list home screen.** Bands appear as rounded square tiles in S, A, B, C and D rows, sorted by average score. Each tile shows the band name (and a band picture, if you set one) and the average to two decimals.
 - **Band pages.** Average of all rated releases, formation year, breakup year if any, and country. Releases are listed chronologically or grouped by type (Album, EP, Live album, Demo and so on). Each release shows its cover, name, year and your score.
 - **Add band by search.** Search MusicBrainz, pick the right artist, tick the releases you want, edit anything, and save. Covers are fetched from Cover Art Archive.
-- **Queue.** Bands you have not rated yet wait in a queue you can reorder. The home screen shows an "Up next" banner for the first one.
+- **Queue.** Choose which bands to dive into next and in what order. The home screen shows an "Up next" banner with the band and its next release to rate.
 - **Progress signs.** A band with some releases unrated gets a small `rated/total` chip (for example `10/12`). A band with nothing rated gets a dashed "QUEUED" look.
 - **Icon size.** The + and - buttons above the tier list scale the tiles, so more bands fit on screen without scrolling. The setting is remembered.
 - **A to Z list** of all bands with search.
@@ -79,7 +79,12 @@ On a band page, tap **Add or remove releases**. The top list shows everything in
 
 ### Queue
 
-Bands with at least one release and no rated releases form the queue. The **Up next** banner on the home screen shows the first one. Tap **Queue** to reorder: arrows swap neighbours and **Top** jumps to the front. A band's page also has **Make next**. As soon as you rate one release of a band, it leaves the queue. New bands go to the end.
+The queue is the list of bands you plan to dive into, in order. A band stays in it until **every release is rated** or until you remove it yourself.
+
+- **Up next** on the home screen shows the first band in the queue and the next release to rate (the earliest release without a score), plus how many are already rated. On the band page, that release carries a NEXT label.
+- Add a band to the queue from its page (**Add to queue**), or tick **Add to my queue** when adding a new band. **Remove from queue** takes it out again, and **Make next** moves it to the front.
+- Tap **Queue** on the home screen to reorder with the arrows or **Top**, remove bands with the cross, or add bands that are not queued yet.
+- A band you have only partly rated stays in the queue, and the banner keeps pointing at its next unrated release. When the last release gets a score, the band leaves the queue by itself.
 
 ## Your data and backups
 
