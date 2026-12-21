@@ -1,9 +1,12 @@
-Discography dives - install on Android
+Install:
 
-1. Make a free GitHub account, create a new public repository (any name).
-2. Upload everything in this folder (index.html, sw.js, manifest.webmanifest, the fonts and icons folders) to the repository root.
-3. Repository Settings > Pages > Deploy from a branch > main / root > Save.
-4. After a minute, open https://YOURNAME.github.io/REPONAME/ in Chrome on your phone.
-5. Chrome menu > Install app (or Add to Home screen). It opens full screen and works offline.
+Open the app's address in your phone's browser:
 
-Your ratings are stored on the phone only. Settings > Export CSV makes a backup; Import CSV restores it and re-fetches covers.
+https://kubwrzo.github.io/discog-dive/
+
+Then add it to your home screen so it opens full screen like a normal app and works offline:
+
+- Android (Chrome): menu > Install app.
+- iPhone (Safari): Share > Add to Home Screen.
+
+There is nothing to sign up for. Updates arrive automatically the next time you open the app while online.
