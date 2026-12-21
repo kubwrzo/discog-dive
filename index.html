@@ -414,10 +414,11 @@ async function fetchCovers(id) {
     while (i < todo.length) {
       const r = todo[i++];
       try { r.cover = await fetchCoverFor(r); } catch (e) { job.miss++; }
+      await sleep(400);
       job.done++; save(); if (S.route.v === 'band' || S.route.v === 'tiers') render();
     }
   };
-  await Promise.all([worker(), worker(), worker()]);
+  await Promise.all([worker(), worker()]);
   save(); S.covJob = null; render();
   return job.total - job.miss;
 }
@@ -537,11 +538,22 @@ function removeExamples() {
 const newAdd = () => ({ stage:'search', q:'', hint:'', showHint:false, results:null, draft:null, msg:'', busy:'', source:'', ctl:null });
 const yearOf = s => { const n = parseInt(String(s || '').slice(0, 4), 10); return n > 1000 ? n : null; };
 const regionName = c => { try { const n = new Intl.DisplayNames(['en'], { type:'region' }).of(c); return n && n !== c && !/unknown/i.test(n) ? n : ''; } catch (e) { return ''; } };
-async function mbFetch(url) {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
-  try { const r = await fetch(url, { signal:c.signal, headers:{ Accept:'application/json' } });
-    if (!r.ok) throw Object.assign(new Error('http'), { http:r.status });
-    return await r.json(); } finally { clearTimeout(t); }
+let mbLast = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function mbFetch(url, tries = 5) {
+  for (let n = 0; ; n++) {
+    const wait = Math.max(0, mbLast + 1200 - Date.now()); if (wait) await sleep(wait); mbLast = Date.now();
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+    try {
+      const r = await fetch(url, { signal:c.signal, headers:{ Accept:'application/json' } });
+      if (r.status === 503 || r.status === 429) throw Object.assign(new Error('busy'), { http:r.status, retry:true });
+      if (!r.ok) throw Object.assign(new Error('http'), { http:r.status });
+      return await r.json();
+    } catch (e) {
+      if (n >= tries - 1 || (e.http && !e.retry)) throw e;
+      await sleep(1500 * (n + 1));
+    } finally { clearTimeout(t); }
+  }
 }
 function mapType(rg) {
   const sec = rg['secondary-types'] || [], p = rg['primary-type'] || '';
@@ -605,16 +617,16 @@ async function pickArtist(i) {
   A.busy = 'Loading releases…'; renderAdd();
   try {
     let off = 0, total = 1, all = [];
-    while (off < total && off < 600) {
+    while (off < total && off < 1000) {
       const j = await mbFetch(`https://musicbrainz.org/ws/2/release-group?artist=${a.id}&limit=100&offset=${off}&fmt=json`);
       total = j['release-group-count'] || 0; all = all.concat(j['release-groups'] || []); off += 100;
-      if (off < total) await new Promise(r => setTimeout(r, 1100));
+      if (off < total) { A.busy = `Loading releases… ${all.length} of ${total}`; renderAdd(); }
     }
     A.draft.releases = all.map(rg => { const type = mapType(rg), date = rg['first-release-date'] || '';
       return { id:rand(), title:rg.title, type, year:yearOf(date), date:date || null, include:defaultOn(type), cover:null, mbid:rg.id }; })
       .sort(chrono);
     A.source = 'mb'; A.stage = 'review'; A.busy = ''; renderAdd();
-  } catch (e) { A.busy = ''; A.stage = 'search'; A.msg = 'Could not load that band’s releases. Try again in a moment.'; renderAdd(); }
+  } catch (e) { A.busy = ''; A.stage = 'search'; A.msg = e && e.http ? `MusicBrainz is busy or refused the request (error ${e.http}). Wait a minute and pick the band again.` : 'The release list took too long to load. Check your connection and pick the band again.'; renderAdd(); }
 }
 function saveDraft() {
   if (!needEdit()) return;
