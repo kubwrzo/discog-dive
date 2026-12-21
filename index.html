@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121315" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e8e9eb" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Discography dives</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/big-shoulders-display-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/big-shoulders-display-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/big-shoulders-display-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/big-shoulders-display-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Big Shoulders Display';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/big-shoulders-display-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-sans-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/ibm-plex-mono-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* Layout: sticky top bar, one scrolling view, fixed bottom tabs; tiers as rows of rounded-square band tiles. */
+:root{
+  color-scheme:dark;
+  --bg:#121315; --surface:#1b1d20; --surface2:#24272b; --line:#33373c;
+  --fg:#ece8df; --muted:#9c9c95; --accent:#ece8df; --accent-fg:#121315; --danger:#e8705f;
+  --tile-l:23%; --tile-bd:35%; --tile-fg:#f2ede4;
+  --tS:#c9432f; --tA:#d98a2b; --tB:#c8b13c; --tC:#6e9b54; --tD:#4f7391;
+  --fS:#fff; --fA:#1a1308; --fB:#1a1708; --fC:#0f1a0b; --fD:#fff;
+  --display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --bg:#e8e9eb; --surface:#f7f7f8; --surface2:#dcdee1; --line:#c6c9ce;
+    --fg:#17181a; --muted:#5d6066; --accent:#17181a; --accent-fg:#f4f4f5; --danger:#b4321f;
+    --tile-l:86%; --tile-bd:70%; --tile-fg:#17181a;
+  }
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#e8e9eb; --surface:#f7f7f8; --surface2:#dcdee1; --line:#c6c9ce;
+  --fg:#17181a; --muted:#5d6066; --accent:#17181a; --accent-fg:#f4f4f5; --danger:#b4321f;
+  --tile-l:86%; --tile-bd:70%; --tile-fg:#17181a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg); color:var(--fg); font:15px/1.4 var(--body);
+  padding-block:0; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  min-height:100vh;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,p{margin:0}
+.wrap{max-width:640px;margin:0 auto}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;min-height:56px}
+.brand{font:800 26px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;flex:1;min-width:0}
+.brand span{color:var(--muted);font-weight:600}
+.ico{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;flex:none}
+.ico:hover{background:var(--surface2)}
+.ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.backlink{display:flex;align-items:center;gap:4px;background:none;border:0;height:44px;padding:0 10px 0 2px;font-weight:500;border-radius:12px}
+.backlink svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.spacer{flex:1}
+main{padding-bottom:110px}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+
+/* Tier list */
+.stat{color:var(--muted);font-size:13px;margin:2px 0 12px}
+.tier{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;margin-bottom:8px}
+.tl{border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 0;background:var(--c);color:var(--f)}
+.tl b{font:800 32px/1 var(--display)}
+.tl small{font:600 9px/1 var(--mono);opacity:.85}
+.tiles{background:var(--surface);border-radius:14px;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;align-content:start;min-height:64px}
+.none{grid-column:1/-1;color:var(--muted);font-size:12px;align-self:center;padding:4px 2px}
+.tile{
+  aspect-ratio:1;min-width:0;border-radius:14px;padding:7px 7px 6px;text-align:left;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:hsl(var(--h) 24% var(--tile-l));color:var(--tile-fg);border:1px solid hsl(var(--h) 22% var(--tile-bd));
+}
+.tn{font:700 15px/.95 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ts{font:600 10px/1 var(--mono);opacity:.8;align-self:flex-end}
+.banner{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner button{background:none;border:0;color:var(--fg);text-decoration:underline;padding:0;font-weight:600}
+.empty{text-align:center;padding:48px 8px;color:var(--muted)}
+.empty h2{font:800 28px/1.05 var(--display);text-transform:uppercase;color:var(--fg);margin-bottom:8px}
+.empty .btnrow{justify-content:center;margin-top:16px}
+
+/* Buttons and forms */
+.btn{height:44px;border-radius:12px;padding:0 16px;font:600 15px var(--body);border:1px solid var(--line);background:var(--surface2);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.btn.danger{color:var(--danger)}
+.btn.armed{background:var(--danger);color:#fff;border-color:transparent}
+.btn[disabled]{opacity:.5;cursor:default}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+label.f{display:grid;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+input,select{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:16px var(--body);padding:0 12px;min-width:0;width:100%}
+input::placeholder{color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form{display:grid;gap:12px}
+.row{display:flex;gap:8px}
+.row input{flex:1}
+.hint{color:var(--muted);font-size:13px}
+.note{background:var(--surface);border-left:3px solid var(--tA);border-radius:8px;padding:10px 12px;font-size:13px;margin:10px 0}
+
+/* Band page */
+.bname{font:800 clamp(34px,10vw,52px)/.95 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere;margin:4px 0 12px}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--surface);border-radius:16px;padding:14px 16px}
+.big{font:800 56px/1 var(--display);letter-spacing:.01em}
+.big small{font:600 13px var(--mono);color:var(--muted);margin-left:2px}
+.chip{display:inline-block;font:800 15px/1 var(--display);padding:5px 9px 4px;border-radius:8px;background:var(--c);color:var(--f);margin-right:6px}
+.sub{font-size:13px;color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0}
+.facts dt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.facts dd{margin:2px 0 0;font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--surface2);border-radius:12px;padding:3px;margin:6px 0 10px}
+.seg button{height:38px;border:0;border-radius:10px;background:transparent;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--fg)}
+.grp{font:700 18px/1 var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:18px 0 2px;display:flex;justify-content:space-between}
+.rel{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.rel:last-of-type{border-bottom:0}
+.cov{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--surface2);display:block}
+.ph{display:grid;place-items:center;font:800 18px var(--display);color:var(--muted);text-transform:uppercase;border:1px solid var(--line)}
+.rbtn{background:none;border:0;padding:0;text-align:left;min-width:0;display:block}
+.rt{font-weight:600;overflow-wrap:anywhere}
+.rs{font-size:12px;color:var(--muted);margin-top:2px}
+.score{min-width:56px;height:40px;border-radius:10px;border:1.5px solid var(--c,var(--line));background:transparent;font:600 16px var(--mono);color:var(--c,var(--muted))}
+.score.un{border-style:dashed;color:var(--muted)}
+.score-in{width:72px;height:40px;text-align:center;font:600 16px var(--mono);padding:0 6px}
+.addrel{width:100%;margin-top:14px}
+
+/* A-Z */
+.search{margin-bottom:6px}
+.letter{font:800 20px/1 var(--display);color:var(--muted);margin:16px 0 4px;letter-spacing:.08em}
+.arow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0}
+.mini{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font:800 18px var(--display);background:hsl(var(--h) 24% var(--tile-l));color:var(--tile-fg);border:1px solid hsl(var(--h) 22% var(--tile-bd))}
+.an{font-weight:600;overflow-wrap:anywhere}
+.ar{display:flex;align-items:center;gap:2px;font:600 15px var(--mono)}
+
+/* Add band */
+.res{display:grid;gap:6px;margin-top:12px}
+.resbtn{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left}
+.resbtn b{display:block}
+.resbtn span{font-size:12px;color:var(--muted)}
+.drow{display:grid;grid-template-columns:28px minmax(0,1fr) 84px;grid-template-areas:"c t t" ". y p";gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.drow .c{grid-area:c;width:22px;height:22px;accent-color:var(--fg)}
+.drow .t{grid-area:t}
+.drow .y{grid-area:y}
+.drow .p{grid-area:p;grid-column:3/4}
+.drow.off{opacity:.55}
+.dgrid{display:grid;gap:0}
+.sticky{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:10px 0;display:flex;gap:8px}
+.sticky .btn{flex:1}
+.busy{color:var(--muted);padding:18px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:pulse 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dots i{animation:none;opacity:.6}}
+
+/* Bottom tabs and sheet */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);display:flex;gap:6px;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.nav>div{display:flex;gap:6px;width:100%;max-width:640px;margin:0 auto}
+.nav button{flex:1;height:48px;border-radius:12px;border:0;background:transparent;font:600 12px var(--body);color:var(--muted);display:grid;place-items:center;gap:0;align-content:center}
+.nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-current="page"]{color:var(--fg);background:var(--surface2)}
+.sheet-wrap{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
+.sheet{width:100%;max-width:560px;margin:0 auto;max-height:90%;overflow:auto;background:var(--surface);border-radius:20px 20px 0 0;
+  padding:14px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheet-h h2{font:800 26px/1 var(--display);text-transform:uppercase;letter-spacing:.04em}
+.covrow{display:flex;gap:12px;align-items:center}
+.covrow .cov{width:80px;height:80px;border-radius:10px;flex:none}
+.sheet h3{font:700 16px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;max-width:90%;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top" id="top"></header>
+  <main id="view"></main>
+</div>
+<nav class="nav" id="nav"><div></div></nav>
+<div id="sheet-root"></div>
+<div id="toast" role="status"></div>
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES = ['Album','EP','Live album','Demo','Compilation','Split','Single','Other'];
+const TIERS = ['S','A','B','C','D'];
+const rand = () => Math.random().toString(36).slice(2, 10);
+const clone = o => JSON.parse(JSON.stringify(o));
+const S = { bands:{}, settings:{ th:[3.95,3.75,3.6,3.45] }, mode:null, live:false, loaded:false, fatal:null, slow:false,
+            route:{ v:'tiers' }, bview:'chrono', q:'', covJob:null, add:null };
+
+const I = {
+  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  edit:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  tiers:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+  az:'<svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h7M4 17h4M17 6v12M14 15l3 3 3-3"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+/* ---------- derived values ---------- */
+const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) >>> 0; return h % 360; };
+const ratedOf = b => b.releases.filter(r => typeof r.score === 'number');
+const avg = b => { const v = ratedOf(b); return v.length ? v.reduce((s, r) => s + r.score, 0) / v.length : null; };
+const tierOf = a => { const t = S.settings.th; return a >= t[0] ? 'S' : a >= t[1] ? 'A' : a >= t[2] ? 'B' : a >= t[3] ? 'C' : 'D'; };
+const f1 = n => (Math.round(n * 10) / 10).toFixed(1).replace('.', ',');
+const f2 = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
+const dec = n => String(n).replace('.', ',');
+const DEF_TH = [3.95, 3.75, 3.6, 3.45];
+const okTh = t => Array.isArray(t) && t.length === 4 && t.every(n => n >= 0 && n <= 5) && t[0] > t[1] && t[1] > t[2] && t[2] > t[3];
+function migrate(b) { if (b.example && b.releases.some(r => typeof r.score === 'number' && r.score > 5)) b.releases.forEach(r => { if (typeof r.score === 'number' && r.score > 5) r.score = Math.round(r.score) / 2; }); return b; }
+const sortKey = r => { const d = r.date || (r.year ? String(r.year) : '9999'); return d.length === 4 ? d + '-00-00' : d.length === 7 ? d + '-00' : d; };
+const chrono = (a, b) => sortKey(a).localeCompare(sortKey(b)) || a.title.localeCompare(b.title);
+const tierVars = t => `--c:var(--t${t});--f:var(--f${t})`;
+const coverSrc = r => { const c = r.cover || ''; return c.startsWith('asset:') ? '/_blob/' + c.slice(6) : (c.startsWith('data:image/') || c.startsWith('https://')) ? c : ''; };
+const initials = t => (t.match(/[\p{L}\p{N}]/gu) || ['?']).slice(0, 2).join('');
+const coverHTML = r => coverSrc(r)
+  ? `<img class="cov" src="${esc(coverSrc(r))}" alt="" loading="lazy" data-ph="${esc(initials(r.title))}">`
+  : `<div class="cov ph" aria-hidden="true">${esc(initials(r.title))}</div>`;
+const canEdit = () => S.loaded && S.live && !S.fatal;
+
+/* ---------- persistence (IndexedDB on this phone) ---------- */
+const idbOpen = () => new Promise((res, rej) => { const q = indexedDB.open('discog-dives', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+async function idbGet() { const db = await idbOpen(); return new Promise((res, rej) => { const r = db.transaction('kv').objectStore('kv').get('state'); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); }); }
+async function idbPut(v) { const db = await idbOpen(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, 'state'); t.oncomplete = res; t.onerror = () => rej(t.error); }); }
+let saveT = null;
+async function writeNow() {
+  saveT = null;
+  try { await idbPut({ bands: S.bands, settings: S.settings }); }
+  catch (e) { toast('Could not save on this phone. Storage may be full or blocked.'); }
+}
+function save() { clearTimeout(saveT); saveT = setTimeout(writeNow, 300); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveT) { clearTimeout(saveT); writeNow(); } });
+
+/* ---------- routing ---------- */
+function parseHash() {
+  const h = location.hash.slice(1);
+  if (h === 'all') return { v:'all' };
+  if (h === 'add') return { v:'add' };
+  if (h.startsWith('band-')) return { v:'band', id:h.slice(5) };
+  return { v:'tiers' };
+}
+function onRoute() {
+  S.route = parseHash();
+  window.scrollTo(0, 0);
+  if (S.route.v === 'add' && !S.add) S.add = newAdd();
+  $('#view').innerHTML = '';
+  render();
+}
+const go = h => { if (location.hash.slice(1) === h) onRoute(); else location.hash = h; };
+
+/* ---------- chrome ---------- */
+function updateChrome() {
+  const r = S.route, top = $('#top');
+  if (r.v === 'tiers' || r.v === 'all') {
+    top.innerHTML = `<h1 class="brand">Discog <span>dives</span></h1><button class="ico" data-a="settings" aria-label="Settings">${I.gear}</button>`;
+  } else {
+    top.innerHTML = `<button class="backlink" data-a="back">${I.back}Back</button><span class="spacer"></span>` +
+      (r.v === 'band' && S.bands[r.id] ? `<button class="ico" data-a="editBand" aria-label="Edit band">${I.edit}</button>` : '');
+  }
+  const nav = $('#nav > div');
+  const cur = r.v === 'all' ? 'all' : r.v === 'add' ? 'add' : 'tiers';
+  nav.innerHTML = [['','tiers','Tiers',I.tiers],['all','all','A–Z',I.az],['add','add','Add band',I.plus]]
+    .map(([h, k, l, ic]) => `<button data-a="${k === 'add' ? 'navAdd' : 'go'}" data-go="${h}" ${cur === k ? 'aria-current="page"' : ''}>${ic}${l}</button>`).join('');
+}
+
+/* ---------- views ---------- */
+function render() {
+  const app = $('#view'), r = S.route;
+  updateChrome();
+  if (document.activeElement && document.activeElement.classList.contains('score-in')) return;
+  if (!S.loaded) {
+    app.innerHTML = S.fatal
+      ? `<div class="empty"><h2>Can’t reach your data</h2><p>${esc(S.fatal)}</p></div>`
+      : `<div class="busy"><span class="dots"><i></i><i></i><i></i></span> ${S.slow ? 'Still trying to reach your saved bands…' : 'Loading your library…'}</div>`;
+    return;
+  }
+  if (r.v === 'add') { if (!$('#addroot')) { app.innerHTML = '<div id="addroot"></div>'; renderAdd(); } return; }
+  if (r.v === 'all') { if ($('#azlist')) fillAZ(); else viewAll(app); return; }
+  if (r.v === 'band') { viewBand(app, r.id); return; }
+  viewTiers(app);
+}
+
+function emptyLibrary() {
+  return `<div class="empty"><h2>No bands yet</h2><p>Rate the albums you’ve dived into and your bands sort themselves into tiers.</p>
+    <div class="btnrow"><button class="btn primary" data-a="navAdd">Add your first band</button><button class="btn" data-a="loadEx">Try example bands</button></div></div>`;
+}
+
+function viewTiers(app) {
+  const all = Object.entries(S.bands).map(([id, b]) => ({ id, b, a: avg(b) }));
+  if (!all.length) { app.innerHTML = emptyLibrary(); return; }
+  const rated = all.filter(x => x.a !== null).sort((x, y) => y.a - x.a || x.b.name.localeCompare(y.b.name));
+  const unrated = all.filter(x => x.a === null).sort((x, y) => x.b.name.localeCompare(y.b.name));
+  const nrel = rated.reduce((s, x) => s + ratedOf(x.b).length, 0);
+  const th = S.settings.th;
+  const q2 = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
+  const range = [`≥${q2(th[0])}`, `≥${q2(th[1])}`, `≥${q2(th[2])}`, `≥${q2(th[3])}`, `<${q2(th[3])}`];
+  const tile = x => `<button class="tile" style="--h:${hue(x.b.name)}" data-a="go" data-go="band-${x.id}"><span class="tn">${esc(x.b.name)}</span><span class="ts">${x.a === null ? '–' : f1(x.a)}</span></button>`;
+  let html = '';
+  if (all.some(x => x.b.example)) html += `<div class="banner">Example bands with made-up scores. <button data-a="rmEx">Remove examples</button></div>`;
+  if (S.covJob) html += `<div class="banner">Fetching covers… ${S.covJob.done} of ${S.covJob.total}</div>`;
+  html += `<p class="stat">${rated.length} rated band${rated.length === 1 ? '' : 's'} · ${nrel} rated release${nrel === 1 ? '' : 's'}</p>`;
+  TIERS.forEach((t, i) => {
+    const list = rated.filter(x => tierOf(x.a) === t);
+    html += `<section class="tier" aria-label="Tier ${t}"><div class="tl" style="${tierVars(t)}"><b>${t}</b><small>${range[i]}</small></div>
+      <div class="tiles">${list.length ? list.map(tile).join('') : '<span class="none">No bands</span>'}</div></section>`;
+  });
+  if (unrated.length) html += `<section class="tier" aria-label="Not rated"><div class="tl" style="--c:var(--surface2);--f:var(--muted)"><b>–</b><small>NEW</small></div><div class="tiles">${unrated.map(tile).join('')}</div></section>`;
+  app.innerHTML = html;
+}
+
+function viewAll(app) {
+  if (!Object.keys(S.bands).length) { app.innerHTML = emptyLibrary(); return; }
+  app.innerHTML = `<div class="search"><input id="q" type="search" placeholder="Search bands" autocomplete="off" value="${esc(S.q)}" aria-label="Search bands"></div><div id="azlist"></div>`;
+  fillAZ();
+}
+function fillAZ() {
+  const q = S.q.trim().toLowerCase();
+  const items = Object.entries(S.bands).map(([id, b]) => ({ id, b, a: avg(b) })).filter(x => !q || x.b.name.toLowerCase().includes(q));
+  const byName = (x, y) => x.b.name.localeCompare(y.b.name, undefined, { sensitivity:'base' });
+  const rated = items.filter(x => x.a !== null).sort(byName), unrated = items.filter(x => x.a === null).sort(byName);
+  const row = x => {
+    const sub = [x.b.country, x.b.formed ? `${x.b.formed}–${x.b.disbanded || 'present'}` : ''].filter(Boolean).join(' · ');
+    return `<button class="arow" data-a="go" data-go="band-${x.id}"><span class="mini" style="--h:${hue(x.b.name)}">${esc(initials(x.b.name).slice(0, 1))}</span>
+      <span><span class="an">${esc(x.b.name)}</span><br><span class="sub">${esc(sub)}</span></span>
+      <span class="ar" style="${x.a === null ? '' : tierVars(tierOf(x.a)) + ';color:var(--c)'}">${x.a === null ? '–' : f1(x.a)}</span></button>`;
+  };
+  let html = '', last = '';
+  rated.forEach(x => { const L = (x.b.name.normalize('NFD')[0] || '#').toUpperCase(); const k = /[A-Z]/.test(L) ? L : '#'; if (k !== last) { html += `<div class="letter">${k}</div>`; last = k; } html += row(x); });
+  if (unrated.length) html += `<div class="letter">Not rated yet</div>` + unrated.map(row).join('');
+  $('#azlist').innerHTML = html || `<p class="empty">No band matches “${esc(S.q)}”.</p>`;
+}
+
+function viewBand(app, id) {
+  const b = S.bands[id];
+  if (!b) { app.innerHTML = `<div class="empty"><h2>Band not found</h2><button class="btn" data-a="go" data-go="">Back to tiers</button></div>`; return; }
+  const a = avg(b), n = ratedOf(b).length, t = a === null ? null : tierOf(a);
+  const facts = [['Country', b.country || '–'], ['Formed', b.formed || '–'], b.disbanded ? ['Disbanded', b.disbanded] : ['Status', 'Active']];
+  const relRow = r => {
+    const sc = typeof r.score === 'number';
+    return `<div class="rel"><button class="rbtn" data-a="editRel" data-rid="${r.id}" aria-label="Edit ${esc(r.title)}">${coverHTML(r)}</button>
+      <button class="rbtn" data-a="editRel" data-rid="${r.id}"><div class="rt">${esc(r.title)}</div><div class="rs">${[r.year || 'Year unknown', S.bview === 'chrono' ? r.type : ''].filter(Boolean).join(' · ')}</div></button>
+      <button class="score ${sc ? '' : 'un'}" data-a="score" data-rid="${r.id}" style="${sc ? tierVars(tierOf(r.score)) : ''}" aria-label="Score for ${esc(r.title)}">${sc ? f1(r.score) : '–'}</button></div>`;
+  };
+  const rels = b.releases.slice().sort(chrono);
+  let list = '';
+  if (!rels.length) list = `<p class="hint" style="padding:12px 0">No releases yet.</p>`;
+  else if (S.bview === 'chrono') list = rels.map(relRow).join('');
+  else TYPES.forEach(ty => { const g = rels.filter(r => r.type === ty); if (g.length) list += `<div class="grp"><span>${ty === 'Other' ? ty : ty + 's'}</span><span>${g.length}</span></div>` + g.map(relRow).join(''); });
+  app.innerHTML = `<h1 class="bname">${esc(b.name)}</h1>
+    <div class="hero"><div class="big">${a === null ? '–' : f2(a)}<small>/5</small></div>
+      <div>${t ? `<span class="chip" style="${tierVars(t)}">${t} tier</span>` : ''}<div class="sub" style="margin-top:6px">${n} of ${b.releases.length} release${b.releases.length === 1 ? '' : 's'} rated</div></div></div>
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <div class="seg" role="group" aria-label="Release order"><button data-a="seg" data-v="chrono" aria-pressed="${S.bview === 'chrono'}">Chronological</button><button data-a="seg" data-v="type" aria-pressed="${S.bview === 'type'}">By type</button></div>
+    ${list}${S.covJob && S.covJob.id === id ? `<div class="note">Fetching covers… ${S.covJob.done} of ${S.covJob.total}</div>` : b.releases.some(r => r.mbid && !r.cover) ? '<button class="btn addrel" data-a="getCovers">Fetch missing covers</button>' : ''}
+    <button class="btn addrel" data-a="addRel">Add a release</button>`;
+}
+
+/* ---------- toast & sheets ---------- */
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 3200); }
+function openSheet(title, html, mount) {
+  $('#sheet-root').innerHTML = `<div class="sheet-wrap" data-a="sheetBg"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheet-h"><h2>${esc(title)}</h2><button class="ico" data-a="closeSheet" aria-label="Close">${I.x}</button></div>${html}</div></div>`;
+  if (mount) mount($('#sheet-root .sheet'));
+}
+const closeSheet = () => { $('#sheet-root').innerHTML = ''; };
+function parseScore(v) { v = String(v).trim().replace(',', '.'); if (v === '') return null; const n = parseFloat(v); return (isNaN(n) || n < 0 || n > 5) ? undefined : Math.round(n * 2) / 2; }
+function needEdit() { return true; }
+
+/* ---------- images ---------- */
+async function scaleImage(file, max, q) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('encode')), 'image/jpeg', q));
+}
+const blobToDataURL = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); });
+async function storeCover(blob) { return blobToDataURL(await scaleImage(blob, 320, .78)); }
+const dropCover = () => {};
+async function fetchCoverFor(r) {
+  const res = await fetch(`https://coverartarchive.org/release-group/${r.mbid}/front-500`);
+  if (!res.ok) throw new Error('none');
+  return storeCover(await res.blob());
+}
+async function fetchCovers(id) {
+  const b = S.bands[id]; if (!b || S.covJob) return 0;
+  const todo = b.releases.filter(r => r.mbid && !r.cover);
+  if (!todo.length) return 0;
+  const job = S.covJob = { id, done:0, total:todo.length, miss:0 }; render();
+  let i = 0;
+  const worker = async () => {
+    while (i < todo.length) {
+      const r = todo[i++];
+      try { r.cover = await fetchCoverFor(r); } catch (e) { job.miss++; }
+      job.done++; save(); if (S.route.v === 'band' || S.route.v === 'tiers') render();
+    }
+  };
+  await Promise.all([worker(), worker(), worker()]);
+  save(); S.covJob = null; render();
+  return job.total - job.miss;
+}
+
+/* ---------- editors ---------- */
+function relSheet(bid, rid) {
+  if (!needEdit()) return;
+  const b = S.bands[bid], isNew = !rid;
+  const r = isNew ? { id: rand(), title:'', year:null, date:null, type:'Album', score:null, cover:null } : clone(b.releases.find(x => x.id === rid));
+  let blob = null, removed = false, prevURL = '';
+  openSheet(isNew ? 'Add release' : 'Edit release', `<form class="form" id="relf">
+    <div class="covrow"><div id="cprev">${coverHTML(r)}</div><div class="btnrow"><button type="button" class="btn" id="cpick">Choose cover</button><button type="button" class="btn" id="cdel">Remove</button>${r.mbid ? '<button type="button" class="btn" id="cnet">Fetch online</button>' : ''}</div><input type="file" id="cfile" accept="image/*" hidden></div>
+    <label class="f">Title<input name="ttl" value="${esc(r.title)}" autocomplete="off" required></label>
+    <div class="grid2"><label class="f">Year<input name="yr" inputmode="numeric" maxlength="4" value="${r.year || ''}"></label>
+    <label class="f">Type<select name="typ">${TYPES.map(t => `<option ${t === r.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+    <label class="f">Your score (0,5–5 stars)<input name="scr" inputmode="decimal" placeholder="Not rated" value="${typeof r.score === 'number' ? r.score : ''}" autocomplete="off"></label>
+    <div class="btnrow"><button class="btn primary" type="submit" style="flex:1">Save</button>${isNew ? '' : '<button class="btn danger" type="button" id="rdel">Delete</button>'}</div></form>`, sh => {
+    const f = $('#relf', sh);
+    $('#cpick', sh).onclick = () => $('#cfile', sh).click();
+    $('#cfile', sh).onchange = async e => {
+      const file = e.target.files[0]; if (!file) return;
+      try { blob = await scaleImage(file, 600, .82); removed = false; if (prevURL) URL.revokeObjectURL(prevURL); prevURL = URL.createObjectURL(blob);
+        $('#cprev', sh).innerHTML = `<img class="cov" src="${prevURL}" alt="">`; } catch (err) { toast('That image could not be read.'); }
+    };
+    const cn = $('#cnet', sh);
+    if (cn) cn.onclick = async () => { cn.disabled = true; cn.textContent = 'Fetching…'; try { const res = await fetch(`https://coverartarchive.org/release-group/${r.mbid}/front-500`); if (!res.ok) throw 0; blob = await res.blob(); removed = false; if (prevURL) URL.revokeObjectURL(prevURL); prevURL = URL.createObjectURL(blob); $('#cprev', sh).innerHTML = `<img class="cov" src="${prevURL}" alt="">`; } catch (e) { toast('No cover found for this release.'); } cn.disabled = false; cn.textContent = 'Fetch online'; };
+    $('#cdel', sh).onclick = () => { blob = null; removed = true; $('#cprev', sh).innerHTML = coverHTML({ title:f.elements.ttl.value || '?', cover:null }); };
+    const rd = $('#rdel', sh);
+    if (rd) rd.onclick = () => {
+      if (!rd.classList.contains('armed')) { rd.classList.add('armed'); rd.textContent = 'Tap again to delete'; return; }
+      dropCover(r.cover); b.releases = b.releases.filter(x => x.id !== rid); save(bid); closeSheet(); render();
+    };
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const title = f.elements.ttl.value.trim(); if (!title) { toast('Give the release a title.'); return; }
+      const sc = parseScore(f.elements.scr.value); if (sc === undefined) { toast('Scores run from 0 to 5, in half stars.'); return; }
+      const y = parseInt(f.elements.yr.value, 10), year = y > 1900 && y < 2100 ? y : null;
+      let cover = removed ? null : r.cover;
+      if (blob) { try { cover = await storeCover(blob); } catch (err) { toast('The cover could not be saved.'); } }
+      if ((removed || blob) && r.cover && r.cover !== cover) dropCover(r.cover);
+      const nr = { ...r, title, type: f.elements.typ.value, year, date: (year !== r.year || !r.date) ? (year ? String(year) : null) : r.date, score: sc, cover };
+      if (isNew) b.releases.push(nr); else b.releases[b.releases.findIndex(x => x.id === rid)] = nr;
+      save(bid); closeSheet(); render();
+    };
+  });
+}
+
+function bandSheet(bid) {
+  if (!needEdit()) return;
+  const b = S.bands[bid];
+  openSheet('Edit band', `<form class="form" id="bf">
+    <label class="f">Band name<input name="nm" value="${esc(b.name)}" autocomplete="off" required></label>
+    <label class="f">Country<input name="co" value="${esc(b.country || '')}" autocomplete="off"></label>
+    <div class="grid2"><label class="f">Formed<input name="fo" inputmode="numeric" maxlength="4" value="${b.formed || ''}"></label>
+    <label class="f">Disbanded<input name="di" inputmode="numeric" maxlength="4" placeholder="Still active" value="${b.disbanded || ''}"></label></div>
+    <div class="btnrow"><button class="btn primary" type="submit" style="flex:1">Save</button><button class="btn danger" type="button" id="bdel">Delete band</button></div></form>`, sh => {
+    const f = $('#bf', sh), yr = v => { const n = parseInt(v, 10); return n > 1900 && n < 2100 ? n : null; };
+    f.onsubmit = ev => { ev.preventDefault(); const nm = f.elements.nm.value.trim(); if (!nm) { toast('The band needs a name.'); return; }
+      Object.assign(b, { name: nm, country: f.elements.co.value.trim(), formed: yr(f.elements.fo.value), disbanded: yr(f.elements.di.value) }); save(bid); closeSheet(); render(); };
+    const d = $('#bdel', sh);
+    d.onclick = () => {
+      if (!d.classList.contains('armed')) { d.classList.add('armed'); d.textContent = 'Tap again to delete'; return; }
+      b.releases.forEach(r => dropCover(r.cover)); delete S.bands[bid]; save(bid); closeSheet(); go('');
+    };
+  });
+}
+
+function settingsSheet() {
+  const th = S.settings.th, hasEx = Object.values(S.bands).some(b => b.example);
+  openSheet('Settings', `<form class="form" id="sf2"><h3>Tier cut-offs</h3>
+    <p class="hint">A band lands in the highest tier its average reaches. Anything below the C cut-off is D.</p>
+    <div class="grid2">${['S','A','B','C'].map((t, i) => `<label class="f">${t} from<input name="t${i}" inputmode="decimal" value="${dec(th[i])}"></label>`).join('')}</div>
+    <button class="btn primary" type="submit">Save cut-offs</button>
+    <h3>Backup</h3><p class="hint">Everything lives on this phone only. Export a CSV now and then, and import it to restore on a new phone or after clearing site data. ${S.settings.lastExport ? 'Last export: ' + new Date(S.settings.lastExport).toLocaleDateString() + '.' : 'You have not exported yet.'}</p>
+    <div class="btnrow"><button class="btn" type="button" id="expcsv">Export CSV</button><button class="btn" type="button" id="impcsv">Import CSV</button></div><input type="file" id="impfile" accept=".csv,text/csv,text/plain" hidden>
+    <h3>Examples</h3>
+    ${hasEx ? '<button class="btn" type="button" id="rmex">Remove example bands</button>' : '<button class="btn" type="button" id="ldex">Load example bands</button>'}</form>`, sh => {
+    $('#sf2', sh).onsubmit = ev => {
+      ev.preventDefault();
+      const v = [0, 1, 2, 3].map(i => parseFloat($('#sf2', sh).elements['t' + i].value.replace(',', '.')));
+      if (v.some(isNaN) || !okTh(v)) { toast('Cut-offs must fall from S to C, between 0 and 5.'); return; }
+      if (!needEdit()) return; S.settings = { ...S.settings, th: v }; save(); closeSheet(); render();
+    };
+    $('#expcsv', sh).onclick = () => { download('discography-dives-' + new Date().toISOString().slice(0, 10) + '.csv', toCSV(), 'text/csv;charset=utf-8'); S.settings.lastExport = Date.now(); save(); toast('CSV saved to your downloads.'); };
+    $('#impcsv', sh).onclick = () => $('#impfile', sh).click();
+    $('#impfile', sh).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const r = importCSV(await f.text()); closeSheet(); render(); toast(`Imported ${r.bands} new band${r.bands === 1 ? '' : 's'}, ${r.added} new and ${r.updated} updated releases.`); r.ids.reduce((p, id) => p.then(() => fetchCovers(id)), Promise.resolve()); } catch (err) { toast(err && err.message || 'That file could not be read.'); } };
+    const l = $('#ldex', sh), r = $('#rmex', sh);
+    if (l) l.onclick = () => { closeSheet(); loadExamples(); };
+    if (r) r.onclick = () => { closeSheet(); removeExamples(); };
+  });
+}
+
+/* ---------- examples ---------- */
+function loadExamples() {
+  if (!needEdit()) return;
+  const EX = [
+    ['Death','United States',1983,2001,[['Scream Bloody Gore',1987,'Album',9.5],['Leprosy',1988,'Album',9.6],['Spiritual Healing',1990,'Album',9.0],['Human',1991,'Album',9.4],['Individual Thought Patterns',1993,'Album',9.2],['Symbolic',1995,'Album',8.8],['The Sound of Perseverance',1998,'Album',9.0],['Live in L.A. (Death & Raw)',2001,'Live album',8.0]]],
+    ['Emperor','Norway',1991,2001,[['Wrath of the Tyrant',1992,'Demo',7.0],['Emperor',1993,'EP',7.5],['In the Nightside Eclipse',1994,'Album',9.5],['Anthems to the Welkin at Dusk',1997,'Album',9.7],['IX Equilibrium',1999,'Album',8.8],['Emperial Live Ceremony',2000,'Live album',7.8],['Prometheus: The Discipline of Fire & Demise',2001,'Album',8.5]]],
+    ['Opeth','Sweden',1989,null,[['Orchid',1995,'Album',7.0],['Morningrise',1996,'Album',8.2],['My Arms, Your Hearse',1998,'Album',8.5],['Still Life',1999,'Album',9.3],['Blackwater Park',2001,'Album',9.8],['Deliverance',2002,'Album',8.6],['Damnation',2003,'Album',8.4],['Ghost Reveries',2005,'Album',9.0],['Watershed',2008,'Album',8.7]]],
+    ['Gojira','France',1996,null,[['The Link',2003,'Album',7.5],['From Mars to Sirius',2005,'Album',8.8],['The Way of All Flesh',2008,'Album',8.0],['L’Enfant sauvage',2012,'Album',7.6],['Magma',2016,'Album',7.2],['Fortitude',2021,'Album',6.8]]],
+    ['Mastodon','United States',2000,null,[['Remission',2002,'Album',7.5],['Leviathan',2004,'Album',8.5],['Blood Mountain',2006,'Album',8.2],['Crack the Skye',2009,'Album',8.0],['The Hunter',2011,'Album',5.5],['Once More ’Round the Sun',2014,'Album',5.2],['Emperor of Sand',2017,'Album',5.0]]]
+  ];
+  EX.forEach(([name, country, formed, disbanded, rels]) => {
+    const id = 'b' + rand();
+    S.bands[id] = { name, country, formed, disbanded, example:true, releases: rels.map(([title, year, type, score]) => ({ id: rand(), title, year, date:String(year), type, score: Math.round(score) / 2, cover:null })) };
+    save(id);
+  });
+  render();
+}
+function removeExamples() {
+  if (!needEdit()) return;
+  Object.keys(S.bands).filter(id => S.bands[id].example).forEach(id => { delete S.bands[id]; save(id); });
+  render();
+}
+
+/* ---------- add band ---------- */
+const newAdd = () => ({ stage:'search', q:'', hint:'', showHint:false, results:null, draft:null, msg:'', busy:'', source:'', ctl:null });
+const yearOf = s => { const n = parseInt(String(s || '').slice(0, 4), 10); return n > 1000 ? n : null; };
+const regionName = c => { try { const n = new Intl.DisplayNames(['en'], { type:'region' }).of(c); return n && n !== c && !/unknown/i.test(n) ? n : ''; } catch (e) { return ''; } };
+async function mbFetch(url) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+  try { const r = await fetch(url, { signal:c.signal, headers:{ Accept:'application/json' } });
+    if (!r.ok) throw Object.assign(new Error('http'), { http:r.status });
+    return await r.json(); } finally { clearTimeout(t); }
+}
+function mapType(rg) {
+  const sec = rg['secondary-types'] || [], p = rg['primary-type'] || '';
+  if (sec.includes('Live')) return 'Live album';
+  if (sec.includes('Demo')) return 'Demo';
+  if (sec.includes('Compilation')) return 'Compilation';
+  if (sec.length) return 'Other';
+  return p === 'Album' ? 'Album' : p === 'EP' ? 'EP' : p === 'Single' ? 'Single' : 'Other';
+}
+const defaultOn = t => ['Album','EP','Live album','Demo','Compilation','Split'].includes(t);
+
+function renderAdd() {
+  const root = $('#addroot'); if (!root) return;
+  const A = S.add;
+  if (A.busy) {
+    root.innerHTML = `<h1 class="bname" style="font-size:34px">Add a band</h1><div class="busy"><span class="dots"><i></i><i></i><i></i></span><span>${esc(A.busy)}</span>${A.ctl ? '<button class="btn" data-a="cancelLookup">Cancel</button>' : ''}</div>`;
+    return;
+  }
+  if (A.stage === 'search') {
+    root.innerHTML = `<h1 class="bname" style="font-size:34px">Add a band</h1>
+      <form id="sform" class="form"><div class="row"><input id="sq" type="search" placeholder="Band name" value="${esc(A.q)}" autocomplete="off" aria-label="Band name"><button class="btn primary" type="submit">Search</button></div>
+            ${A.results ? `<div class="res">${A.results.map((a, i) => `<button class="resbtn" data-a="pickArtist" data-i="${i}"><b>${esc(a.name)}</b><span>${esc([a.disambiguation, a.type, regionName(a.country) || a.country, a['life-span'] && a['life-span'].begin ? a['life-span'].begin.slice(0, 4) + '–' + (a['life-span'].ended ? (a['life-span'].end || '').slice(0, 4) : 'present') : ''].filter(Boolean).join(' · '))}</span></button>`).join('')}</div>` : ''}
+      <div class="btnrow" style="margin-top:14px"><button class="btn" data-a="manual">Enter details manually</button></div>`;
+    return;
+  }
+  const d = A.draft;
+  root.innerHTML = `<h1 class="bname" style="font-size:34px">Check the details</h1>
+    <form id="rform" class="form">
+      <label class="f">Band name<input data-d="name" value="${esc(d.name)}" autocomplete="off" required></label>
+      <label class="f">Country<input data-d="country" value="${esc(d.country)}" autocomplete="off"></label>
+      <div class="grid2"><label class="f">Formed<input data-d="formed" inputmode="numeric" maxlength="4" value="${d.formed || ''}"></label>
+      <label class="f">Disbanded<input data-d="disbanded" inputmode="numeric" maxlength="4" placeholder="Still active" value="${d.disbanded || ''}"></label></div>
+      <div class="grp" style="margin:8px 0 0"><span>Releases</span><span>${d.releases.filter(r => r.include).length} of ${d.releases.length}</span></div>
+      <div class="dgrid">${d.releases.map((r, i) => `<div class="drow ${r.include ? '' : 'off'}" data-i="${i}">
+        <input class="c" type="checkbox" data-f="include" ${r.include ? 'checked' : ''} aria-label="Include ${esc(r.title)}">
+        <input class="t" data-f="title" value="${esc(r.title)}" aria-label="Title" autocomplete="off">
+        <input class="y" data-f="year" inputmode="numeric" maxlength="4" value="${r.year || ''}" aria-label="Year" placeholder="Year">
+        <select class="p" data-f="type" aria-label="Type">${TYPES.map(t => `<option ${t === r.type ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}</div>
+      <button type="button" class="btn" data-a="addDraftRel">Add a release</button>
+      <div class="sticky"><button type="button" class="btn" data-a="cancelAdd">Cancel</button><button type="submit" class="btn primary">Add band</button></div>
+    </form>`;
+}
+
+async function doSearch(q) {
+  const A = S.add; A.q = q; A.msg = ''; A.results = null;
+  A.busy = 'Searching MusicBrainz…'; renderAdd();
+  try {
+    const j = await mbFetch(`https://musicbrainz.org/ws/2/artist/?query=${encodeURIComponent('artist:"' + q.replace(/"/g, '') + '"')}&fmt=json&limit=8`);
+    A.busy = ''; A.results = j.artists || [];
+    if (!A.results.length) A.msg = 'Nothing on MusicBrainz under that name. Try another spelling, or enter the details manually.';
+    renderAdd();
+  } catch (e) {
+    if (e && e.http) { A.busy = ''; A.msg = `MusicBrainz answered with an error (${e.http}). Wait a moment and search again.`; renderAdd(); }
+    else { A.busy = ''; A.msg = 'Could not reach MusicBrainz. Check your connection and search again, or enter the details manually.'; renderAdd(); }
+  }
+}
+async function pickArtist(i) {
+  const A = S.add, a = A.results[i]; if (!a) return;
+  const ls = a['life-span'] || {};
+  A.draft = { name:a.name, country: regionName(a.country), formed: yearOf(ls.begin), disbanded: ls.ended ? yearOf(ls.end) : null, releases:[] };
+  A.busy = 'Loading releases…'; renderAdd();
+  try {
+    let off = 0, total = 1, all = [];
+    while (off < total && off < 600) {
+      const j = await mbFetch(`https://musicbrainz.org/ws/2/release-group?artist=${a.id}&limit=100&offset=${off}&fmt=json`);
+      total = j['release-group-count'] || 0; all = all.concat(j['release-groups'] || []); off += 100;
+      if (off < total) await new Promise(r => setTimeout(r, 1100));
+    }
+    A.draft.releases = all.map(rg => { const type = mapType(rg), date = rg['first-release-date'] || '';
+      return { id:rand(), title:rg.title, type, year:yearOf(date), date:date || null, include:defaultOn(type), cover:null, mbid:rg.id }; })
+      .sort(chrono);
+    A.source = 'mb'; A.stage = 'review'; A.busy = ''; renderAdd();
+  } catch (e) { A.busy = ''; A.stage = 'search'; A.msg = 'Could not load that band’s releases. Try again in a moment.'; renderAdd(); }
+}
+function saveDraft() {
+  if (!needEdit()) return;
+  const d = S.add.draft, name = d.name.trim(); if (!name) { toast('The band needs a name.'); return; }
+  const dup = Object.entries(S.bands).find(([, b]) => b.name.toLowerCase() === name.toLowerCase());
+  if (dup) { toast(`${name} is already in your list.`); S.add = null; go('band-' + dup[0]); return; }
+  const id = 'b' + rand();
+  S.bands[id] = { name, country:d.country.trim(), formed:d.formed || null, disbanded:d.disbanded || null,
+    releases: d.releases.filter(r => r.include && r.title.trim()).map(r => ({ id:r.id, title:r.title.trim(), type:r.type, year:r.year || null, date: r.date && yearOf(r.date) === r.year ? r.date : (r.year ? String(r.year) : null), score:null, cover:null, mbid:r.mbid || null })) };
+  save(); S.add = null; toast('Band added. Fetching covers…'); go('band-' + id); fetchCovers(id).then(n => { if (n) toast(`Got ${n} cover${n === 1 ? '' : 's'}.`); });
+}
+
+/* ---------- CSV backup ---------- */
+const CSVH = ['band','country','formed','disbanded','release','type','year','date','score','musicbrainz_id'];
+function toCSV() {
+  const rows = [CSVH];
+  Object.values(S.bands).sort((x, y) => x.name.localeCompare(y.name)).forEach(b => {
+    const base = [b.name, b.country || '', b.formed || '', b.disbanded || ''];
+    if (!b.releases.length) rows.push([...base, '', '', '', '', '', '']);
+    b.releases.slice().sort(chrono).forEach(r => rows.push([...base, r.title, r.type, r.year || '', r.date || '', typeof r.score === 'number' ? String(r.score) : '', r.mbid || '']));
+  });
+  return '\ufeff' + rows.map(r => r.map(v => { v = String(v ?? ''); return /[",;\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
+}
+function parseCSV(t) {
+  t = t.replace(/^\ufeff/, '');
+  const first = t.split(/\r?\n/, 1)[0], d = first.split(';').length > first.split(',').length ? ';' : ',';
+  const rows = []; let row = [], v = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+    else if (c === '"') q = true;
+    else if (c === d) { row.push(v); v = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(v); v = ''; if (row.some(x => x !== '')) rows.push(row); row = []; }
+    else v += c;
+  }
+  row.push(v); if (row.some(x => x !== '')) rows.push(row);
+  return rows;
+}
+function importCSV(text) {
+  const rows = parseCSV(text); if (rows.length < 2) throw new Error('That CSV has no rows.');
+  const h = rows.shift().map(x => x.trim().toLowerCase()), ix = k => h.indexOf(k);
+  if (ix('band') < 0) throw new Error('This does not look like a Discography dives export.');
+  const g = (r, k) => (ix(k) < 0 ? '' : (r[ix(k)] || '')).trim();
+  const byName = {}; Object.entries(S.bands).forEach(([id, b]) => byName[b.name.toLowerCase()] = id);
+  const out = { bands:0, added:0, updated:0, ids:new Set() };
+  rows.forEach(r => {
+    const name = g(r, 'band'); if (!name) return;
+    let id = byName[name.toLowerCase()];
+    if (!id) { id = 'b' + rand(); S.bands[id] = { name, country:g(r, 'country'), formed:yearOf(g(r, 'formed')), disbanded:yearOf(g(r, 'disbanded')), releases:[] }; byName[name.toLowerCase()] = id; out.bands++; }
+    const b = S.bands[id]; out.ids.add(id);
+    if (!b.country) b.country = g(r, 'country'); if (!b.formed) b.formed = yearOf(g(r, 'formed')); if (!b.disbanded) b.disbanded = yearOf(g(r, 'disbanded'));
+    const title = g(r, 'release'); if (!title) return;
+    const type = TYPES.find(t => t.toLowerCase() === g(r, 'type').toLowerCase()) || 'Album', mbid = g(r, 'musicbrainz_id') || null;
+    const raw = g(r, 'score'), sc = raw === '' ? null : parseScore(raw), year = yearOf(g(r, 'year')), date = g(r, 'date') || (year ? String(year) : null);
+    const ex = b.releases.find(x => (mbid && x.mbid === mbid) || (x.title.toLowerCase() === title.toLowerCase() && x.type === type));
+    if (ex) { if (typeof sc === 'number') ex.score = sc; if (!ex.mbid && mbid) ex.mbid = mbid; out.updated++; }
+    else { b.releases.push({ id:rand(), title, type, year, date, score: typeof sc === 'number' ? sc : null, cover:null, mbid }); out.added++; }
+  });
+  save(); out.ids = [...out.ids]; return out;
+}
+function download(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ---------- events ---------- */
+const actions = {
+  go: t => go(t.dataset.go),
+  back: () => { if (history.length > 1) history.back(); else go(''); },
+  navAdd: () => { S.add = newAdd(); if (S.route.v === 'add') { $('#view').innerHTML = ''; render(); } else go('add'); },
+  settings: settingsSheet,
+  closeSheet,
+  sheetBg: (t, e) => { if (e.target === t) closeSheet(); },
+  getCovers: async () => { const n = await fetchCovers(S.route.id); toast(n ? `Got ${n} cover${n === 1 ? '' : 's'}.` : 'No covers found on Cover Art Archive.'); },
+  seg: t => { S.bview = t.dataset.v; render(); },
+  editBand: () => bandSheet(S.route.id),
+  addRel: () => relSheet(S.route.id, null),
+  editRel: t => relSheet(S.route.id, t.dataset.rid),
+  loadEx: loadExamples, rmEx: removeExamples,
+  score: t => {
+    if (!needEdit()) return;
+    const b = S.bands[S.route.id], r = b.releases.find(x => x.id === t.dataset.rid);
+    const inp = document.createElement('input');
+    Object.assign(inp, { className:'score-in', type:'text', value: typeof r.score === 'number' ? r.score : '' });
+    inp.setAttribute('inputmode', 'decimal'); inp.setAttribute('aria-label', 'Score for ' + r.title); inp.placeholder = '0,5–5';
+    t.replaceWith(inp); inp.focus(); inp.select();
+    let done = false;
+    const fin = ok => { if (done) return; done = true;
+      if (ok) { const v = parseScore(inp.value); if (v === undefined) toast('Scores run from 0 to 5, in half stars.'); else if (v !== r.score) { r.score = v; save(S.route.id); } }
+      inp.remove(); render(); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fin(true); } else if (e.key === 'Escape') fin(false); });
+    inp.addEventListener('blur', () => fin(true));
+  },
+  manual: () => { const A = S.add; A.draft = { name:A.q, country:'', formed:null, disbanded:null, releases:[] }; A.source = 'manual'; A.stage = 'review'; renderAdd(); },
+  pickArtist: t => pickArtist(+t.dataset.i),
+  cancelLookup: () => { const A = S.add; if (A.ctl) A.ctl.abort(); else { A.busy = ''; renderAdd(); } },
+  cancelAdd: () => { S.add = newAdd(); renderAdd(); },
+  addDraftRel: () => { S.add.draft.releases.push({ id:rand(), title:'', type:'Album', year:null, date:null, include:true, cover:null }); renderAdd(); const rows = document.querySelectorAll('.drow .t'); rows[rows.length - 1].focus(); }
+};
+document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (t && actions[t.dataset.a]) actions[t.dataset.a](t, e); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.sheet-wrap')) closeSheet(); });
+document.addEventListener('error', e => { const i = e.target; if (i && i.tagName === 'IMG' && i.classList.contains('cov')) { const d = document.createElement('div'); d.className = 'cov ph'; d.textContent = i.dataset.ph || '?'; i.replaceWith(d); } }, true);
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q') { S.q = t.value; fillAZ(); return; }
+  if (t.dataset && t.dataset.d && S.add && S.add.draft) { const k = t.dataset.d; S.add.draft[k] = (k === 'formed' || k === 'disbanded') ? yearOf(t.value) : t.value; }
+  else if (t.dataset && t.dataset.f && S.add && S.add.draft) {
+    const row = t.closest('.drow'), r = S.add.draft.releases[+row.dataset.i], k = t.dataset.f;
+    if (k === 'include') { r.include = t.checked; row.classList.toggle('off', !t.checked); const c = S.add.draft.releases.filter(x => x.include).length; const g = $('.grp span:last-child'); if (g) g.textContent = `${c} of ${S.add.draft.releases.length}`; }
+    else if (k === 'year') { r.year = yearOf(t.value); r.date = r.year ? String(r.year) : null; }
+    else r[k] = t.value;
+  }
+});
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.f === 'type' && S.add && S.add.draft) S.add.draft.releases[+t.closest('.drow').dataset.i].type = t.value; });
+document.addEventListener('submit', e => {
+  if (e.target.id === 'sform') { e.preventDefault(); const q = $('#sq').value.trim(); if (q) doSearch(q); }
+  else if (e.target.id === 'rform') { e.preventDefault(); saveDraft(); }
+});
+window.addEventListener('hashchange', onRoute);
+
+/* ---------- boot ---------- */
+async function boot() {
+  S.route = parseHash(); if (S.route.v === 'add') S.add = newAdd();
+  S.mode = 'local'; S.live = true;
+  try { const j = await idbGet(); if (j) { S.bands = j.bands || {}; Object.values(S.bands).forEach(migrate); if (j.settings && okTh(j.settings.th)) S.settings = { ...S.settings, ...j.settings }; } } catch (e) {}
+  S.loaded = true; render();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+boot();
+})();
+</script>
+</body>
+</html>
