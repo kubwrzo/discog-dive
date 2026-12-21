@@ -1,6 +1,6 @@
 # Discography dives
 
-A phone-first app for rating metal discographies release by release and ranking bands into S to D tiers.
+A phone-first app for rating discographies release by release and ranking bands into S to D tiers.
 
 It runs entirely in your browser. There is no account, no server and no tracking. Install it to your home screen and your ratings stay on your device.
 
@@ -13,6 +13,7 @@ It runs entirely in your browser. There is no account, no server and no tracking
 - **Add band by search.** Search MusicBrainz, pick the right artist, tick the releases you want, edit anything, and save. Covers are fetched from Cover Art Archive.
 - **Queue.** Bands you have not rated yet wait in a queue you can reorder. The home screen shows an "Up next" banner for the first one.
 - **Progress signs.** A band with some releases unrated gets a small `rated/total` chip (for example `10/12`). A band with nothing rated gets a dashed "QUEUED" look.
+- **Icon size.** The + and - buttons above the tier list scale the tiles, so more bands fit on screen without scrolling. The setting is remembered.
 - **A to Z list** of all bands with search.
 - **CSV backup and restore.**
 - **Works offline** once installed. Only band search and cover fetching need a connection.
@@ -57,9 +58,18 @@ Open a band, tap a score, type it and press the keyboard's arrow (or Enter). The
 1. Open the **Add band** tab and search for the band name.
 2. Pick the right result. The release list loads from MusicBrainz. Bands with many releases take a few extra seconds because MusicBrainz asks clients to send about one request per second.
 3. Review the details. Albums, EPs, live albums, demos, compilations and splits are ticked by default. Singles and other types are not. Edit titles, years and types, untick what you do not want, or add a release by hand.
+   - **Type chips** show or hide releases by type, with counts. Only the default types are shown at first.
+   - **Filter by title** narrows the list further.
+   - **Select shown** and **Deselect shown** tick or untick everything currently visible, so filter first and then select.
+   - **Albums only** keeps just the releases typed as Album.
+   - Big lists load 150 rows at a time. Use **Show more** for the rest.
 4. Tap **Add band**. Covers download in the background.
 
 If the band is not on MusicBrainz, use **Enter details manually**.
+
+### Adding or removing releases later
+
+On a band page, tap **Add or remove releases**. The top list shows everything in the band: untick a release to remove it. Below it, **Load other releases** pulls the band's full list from MusicBrainz (singles, EPs, live albums and so on that you did not import) and shows only the ones you do not have yet. Type chips and **Select shown** work here too. Tick what to add and save. Bands added before this feature are matched on MusicBrainz by name the first time. Removing a release that has a score asks you to tap twice. **Add a release by hand** is still there for anything MusicBrainz does not list.
 
 ### Covers and band pictures
 
@@ -87,6 +97,7 @@ CSV columns:
 | `musicbrainz_id` | Release group ID, used to re-fetch covers |
 | `band_picture` | `1` on the release used as the band picture |
 | `queue_position` | Position in the queue, blank if not queued |
+| `artist_mbid` | MusicBrainz artist ID, used to load more releases later |
 
 Covers are not stored in the CSV. After an import the app re-fetches them from Cover Art Archive for releases that have a MusicBrainz ID. Covers you uploaded yourself are not restored.
 

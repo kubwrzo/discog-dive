@@ -123,6 +123,30 @@ main{padding-bottom:110px}
 .mt b{font-weight:600;overflow-wrap:anywhere}
 .mt small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
 .mrow.off .mt{opacity:.5;text-decoration:line-through}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0}
+.chip{height:34px;border-radius:17px;padding:0 12px;border:1px solid var(--line);background:var(--surface2);font:600 13px var(--body);color:var(--fg)}
+.chip span{color:var(--muted);font:500 11px var(--mono);margin-left:5px}
+.chip.on{background:var(--accent);color:var(--accent-fg);border-color:transparent}
+.chip.on span{color:inherit;opacity:.7}
+.selrow{margin:2px 0}
+.selrow .btn{flex:1;height:40px;font-size:13px;padding:0 8px}
+.statrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}
+.statrow .stat{margin:0}
+.zoom{display:flex;gap:4px;align-items:center;flex:none}
+.zoom button{width:40px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);font:600 18px/1 var(--body);color:var(--fg)}
+.zoom button[disabled]{opacity:.3;cursor:default}
+.zoom i{font:500 10px var(--mono);font-style:normal;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-right:4px}
+.zl .tiles{grid-template-columns:repeat(auto-fill,var(--tw));justify-content:start;gap:calc(var(--tw) * .07 + 2px);padding:calc(var(--tpad) + 2px)}
+.zl .tiles:has(.none){min-height:0;padding-block:10px}
+.zl .tile{padding:var(--tpad);border-radius:var(--trad)}
+.zl .tn{font-size:var(--tnf);-webkit-line-clamp:var(--tcl)}
+.zl .ts{font-size:var(--tsf)}
+.zl .tile .tprog{font-size:max(6px,calc(var(--tsf) - 1px));padding:2px 3px;border-radius:5px}
+.zl .tile .tf{gap:2px}
+.zl .tier{grid-template-columns:var(--tlw) minmax(0,1fr);gap:6px;margin-bottom:6px}
+.zl .tl{padding:4px 0;border-radius:calc(var(--trad) + 2px)}
+.zl .tl b{font-size:var(--tlf)}
+.z0 .tl small,.z1 .tl small{display:none}
 .mfoot{position:sticky;bottom:0;background:var(--surface);padding:12px 0 0;margin-top:8px;display:flex;gap:8px}
 .mfoot .btn{flex:1}
 .tile.pic .tn,.tile.pic .ts{text-shadow:0 1px 3px rgba(0,0,0,.8);opacity:1}
@@ -279,6 +303,10 @@ const coverSrc = r => { const c = r.cover || ''; return c.startsWith('asset:') ?
 const initials = t => (t.match(/[\p{L}\p{N}]/gu) || ['?']).slice(0, 2).join('');
 const prog = b => { const t = b.releases.length, r = ratedOf(b).length; return { t, r, left:t - r, state: !t || r === t ? 'full' : r === 0 ? 'queued' : 'part' }; };
 const progChip = (b, long) => { const p = prog(b); return p.state === 'part' ? `<span class="tprog" title="${p.left} still to rate">${long ? p.left + ' to rate · ' : ''}${p.r}/${p.t}</span>` : p.state === 'queued' ? `<span class="tprog q" title="Not rated yet">QUEUED</span>` : ''; };
+const ZOOM = [ // tile px, name font, score font, padding, radius, name lines
+  [48, 9, 7, 3, 9, 3, 32, 20], [60, 11, 8, 4, 10, 3, 38, 24], [76, 13, 9, 5, 12, 4, 42, 28], [96, 15, 10, 7, 14, 4, 46, 32], [124, 19, 12, 8, 16, 4, 46, 32]];
+const zoomLevel = () => { const z = Number(S.settings.zoom); return Number.isInteger(z) && z >= 0 && z <= 4 ? z : 3; };
+const zoomVars = l => { const [w, f, sf, pd, rd, cl, lw, lf] = ZOOM[l]; return `--tw:${w}px;--tnf:${f}px;--tsf:${sf}px;--tpad:${pd}px;--trad:${rd}px;--tcl:${cl};--tlw:${lw}px;--tlf:${lf}px`; };
 function queueIds() {
   const un = Object.entries(S.bands).filter(([, b]) => b.releases.length && avg(b) === null).map(([id]) => id);
   const q = S.settings.queue || [], rank = id => { const i = q.indexOf(id); return i < 0 ? 1e9 : i; };
@@ -374,14 +402,16 @@ function viewTiers(app) {
   if (nextId) { const nb = S.bands[nextId], c = nb.releases.length;
     html += `<div class="next"><button class="nx" data-a="go" data-go="band-${nextId}"><small>Up next</small><b>${esc(nb.name)}</b><span>Next discography in your queue · ${c} release${c === 1 ? '' : 's'} to rate</span></button>${qids.length > 1 ? `<button class="btn" data-a="queue">Queue<br>${qids.length}</button>` : ''}</div>`; }
   if (S.covJob) html += `<div class="banner">Fetching covers… ${S.covJob.done} of ${S.covJob.total}</div>`;
-  html += `<p class="stat">${rated.length} rated band${rated.length === 1 ? '' : 's'} · ${nrel} rated release${nrel === 1 ? '' : 's'}</p>`;
+  const zl = zoomLevel();
+  html += `<div class="statrow"><p class="stat">${rated.length} rated band${rated.length === 1 ? '' : 's'} · ${nrel} rated release${nrel === 1 ? '' : 's'}</p>
+    <div class="zoom" role="group" aria-label="Icon size"><i>Icons</i><button data-a="zoom" data-d="-1" aria-label="Smaller icons" ${zl === 0 ? 'disabled' : ''}>−</button><button data-a="zoom" data-d="1" aria-label="Larger icons" ${zl === 4 ? 'disabled' : ''}>+</button></div></div>`;
   TIERS.forEach((t, i) => {
     const list = rated.filter(x => tierOf(x.a) === t);
     html += `<section class="tier" aria-label="Tier ${t}"><div class="tl" style="${tierVars(t)}"><b>${t}</b><small>${range[i]}</small></div>
       <div class="tiles">${list.length ? list.map(tile).join('') : '<span class="none">No bands</span>'}</div></section>`;
   });
   if (unrated.length) html += `<section class="tier" aria-label="Not rated"><div class="tl" style="--c:var(--surface2);--f:var(--muted)"><b>–</b><small>QUEUE</small></div><div class="tiles">${unrated.map(tile).join('')}</div></section>`;
-  app.innerHTML = html;
+  app.innerHTML = `<div class="zl z${zl}" style="${zoomVars(zl)}">${html}</div>`;
 }
 
 function viewAll(app) {
@@ -591,7 +621,7 @@ function moveInQueue(id, d) {
 function manageSheet(bid) {
   const b = S.bands[bid]; if (!b) return;
   const keep = new Set(b.releases.map(r => r.id)), pick = new Set();
-  let extra = null, artistRes = null, msg = '', busy = '', armed = false, root = null;
+  let extra = null, artistRes = null, msg = '', busy = '', armed = false, root = null, xf = new Set(), xlim = 150;
   const live = () => root && document.body.contains(root);
   const exists = r => b.releases.some(x => (r.mbid && x.mbid === r.mbid) || (x.title.toLowerCase() === r.title.toLowerCase() && x.type === r.type));
   const rels = b.releases.slice().sort(chrono);
@@ -602,7 +632,12 @@ function manageSheet(bid) {
       <p class="hint" style="margin-top:6px">Untick a release to remove it when you save.</p><h3>More from MusicBrainz</h3>`;
     if (busy) h += `<div class="busy"><span class="dots"><i></i><i></i><i></i></span><span>${esc(busy)}</span></div>`;
     else if (artistRes) h += `<p class="hint">Which one is ${esc(b.name)}?</p><div class="res">${artistRes.map((a, i) => `<button class="resbtn" type="button" data-art="${i}"><b>${esc(a.name)}</b><span>${esc([a.disambiguation, a.type, regionName(a.country) || a.country, a['life-span'] && a['life-span'].begin ? a['life-span'].begin.slice(0, 4) : ''].filter(Boolean).join(' · '))}</span></button>`).join('')}</div>`;
-    else if (extra) h += extra.length ? `<div id="mextra">${extra.map((r, i) => `<label class="mrow"><input type="checkbox" data-x="${i}" ${pick.has(i) ? 'checked' : ''}><span class="mt"><b>${esc(r.title)}</b><small>${esc(line(r))}</small></span></label>`).join('')}</div><p class="hint" style="margin-top:6px">Tick the ones to add.</p>` : '<p class="hint">Nothing else listed on MusicBrainz for this band.</p>';
+    else if (extra) {
+      if (!extra.length) h += '<p class="hint">Nothing else listed on MusicBrainz for this band.</p>';
+      else { const vis = extra.map((r, i) => [r, i]).filter(([r]) => xf.has(r.type)), shown = vis.slice(0, xlim), left = vis.length - shown.length;
+        h += `<div class="chips">${chipsHTML(typeCounts(extra), xf, 'data-xt')}</div><div class="btnrow selrow"><button type="button" class="btn" id="xsel">Select shown</button><button type="button" class="btn" id="xdesel">Deselect shown</button></div>
+          <div id="mextra">${shown.map(([r, i]) => `<label class="mrow"><input type="checkbox" data-x="${i}" ${pick.has(i) ? 'checked' : ''}><span class="mt"><b>${esc(r.title)}</b><small>${esc(line(r))}</small></span></label>`).join('') || '<p class="hint" style="padding:8px 0">Nothing in the selected types. Turn on more chips.</p>'}</div>
+          ${left > 0 ? `<button type="button" class="btn" id="xmore" style="margin-top:8px;width:100%">Show ${Math.min(150, left)} more (${left} left)</button>` : ''}<p class="hint" style="margin-top:6px">Tick the ones to add.</p>`; } }
     else h += `<p class="hint">Missed a release when adding the band, such as an EP, live album or single? Load the full list from MusicBrainz and tick what to add.</p><button class="btn" type="button" id="mload">${b.mbid ? 'Load other releases' : 'Find this band on MusicBrainz'}</button>`;
     if (msg) h += `<div class="note">${esc(msg)}</div>`;
     h += `<div class="mfoot"><button class="btn" type="button" id="mcancel">Cancel</button><button class="btn primary" type="button" id="msave"></button></div>`;
@@ -611,7 +646,7 @@ function manageSheet(bid) {
   const label = () => { const sv = $('#msave', root); if (!sv) return; const rem = rels.length - keep.size; sv.classList.remove('armed'); sv.textContent = pick.size || rem ? `Save${pick.size ? ' · add ' + pick.size : ''}${rem ? ' · remove ' + rem : ''}` : 'Done'; };
   const loadExtra = async () => {
     busy = 'Loading releases…'; msg = ''; paint();
-    try { const all = await fetchRGs(b.mbid, (n, t) => { busy = `Loading releases… ${n} of ${t}`; paint(); }); extra = all.filter(r => !exists(r)); pick.clear(); }
+    try { const all = await fetchRGs(b.mbid, (n, t) => { busy = `Loading releases… ${n} of ${t}`; paint(); }); extra = all.filter(r => !exists(r)); pick.clear(); xf = initFilt(extra); xlim = 150; }
     catch (e) { msg = e && e.http ? `MusicBrainz is busy or refused the request (error ${e.http}). Wait a minute and try again.` : 'Could not reach MusicBrainz. Check your connection and try again.'; }
     busy = ''; paint();
   };
@@ -626,6 +661,9 @@ function manageSheet(bid) {
     sh.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
       if (t.id === 'mcancel') { closeSheet(); return; }
+      if (t.dataset.xt) { xf.has(t.dataset.xt) ? xf.delete(t.dataset.xt) : xf.add(t.dataset.xt); xlim = 150; paint(); return; }
+      if (t.id === 'xsel' || t.id === 'xdesel') { extra.forEach((r, i) => { if (xf.has(r.type)) t.id === 'xsel' ? pick.add(i) : pick.delete(i); }); armed = false; paint(); return; }
+      if (t.id === 'xmore') { xlim += 150; paint(); return; }
       if (t.id === 'mload') {
         if (b.mbid) { loadExtra(); return; }
         busy = 'Searching MusicBrainz…'; msg = ''; paint();
@@ -672,7 +710,7 @@ function removeExamples() {
 }
 
 /* ---------- add band ---------- */
-const newAdd = () => ({ stage:'search', q:'', hint:'', showHint:false, results:null, draft:null, msg:'', busy:'', source:'', ctl:null });
+const newAdd = () => ({ fq:'', filt:null, limit:150, stage:'search', q:'', hint:'', showHint:false, results:null, draft:null, msg:'', busy:'', source:'', ctl:null });
 const yearOf = s => { const n = parseInt(String(s || '').slice(0, 4), 10); return n > 1000 ? n : null; };
 const regionName = c => { try { const n = new Intl.DisplayNames(['en'], { type:'region' }).of(c); return n && n !== c && !/unknown/i.test(n) ? n : ''; } catch (e) { return ''; } };
 let mbLast = 0;
@@ -723,17 +761,45 @@ function renderAdd() {
       <label class="f">Country<input data-d="country" value="${esc(d.country)}" autocomplete="off"></label>
       <div class="grid2"><label class="f">Formed<input data-d="formed" inputmode="numeric" maxlength="4" value="${d.formed || ''}"></label>
       <label class="f">Disbanded<input data-d="disbanded" inputmode="numeric" maxlength="4" placeholder="Still active" value="${d.disbanded || ''}"></label></div>
-      <div class="grp" style="margin:8px 0 0"><span>Releases</span><span>${d.releases.filter(r => r.include).length} of ${d.releases.length}</span></div>
-      <div class="dgrid">${d.releases.map((r, i) => `<div class="drow ${r.include ? '' : 'off'}" data-i="${i}">
-        <input class="c" type="checkbox" data-f="include" ${r.include ? 'checked' : ''} aria-label="Include ${esc(r.title)}">
-        <input class="t" data-f="title" value="${esc(r.title)}" aria-label="Title" autocomplete="off">
-        <input class="y" data-f="year" inputmode="numeric" maxlength="4" value="${r.year || ''}" aria-label="Year" placeholder="Year">
-        <select class="p" data-f="type" aria-label="Type">${TYPES.map(t => `<option ${t === r.type ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')}</div>
+      <div class="grp" style="margin:8px 0 0"><span>Releases</span><span id="dcount"></span></div>
+      <input id="fq" type="search" placeholder="Filter by title" autocomplete="off" value="${esc(A.fq)}" aria-label="Filter releases by title">
+      <div class="chips" id="dchips" aria-label="Filter by type"></div>
+      <div class="btnrow selrow"><button type="button" class="btn" data-a="selShown">Select shown</button><button type="button" class="btn" data-a="deselShown">Deselect shown</button><button type="button" class="btn" data-a="onlyAlbums">Albums only</button></div>
+      <div class="dgrid" id="dlist"></div>
       <button type="button" class="btn" data-a="addDraftRel">Add a release</button>
       <div class="sticky"><button type="button" class="btn" data-a="cancelAdd">Cancel</button><button type="submit" class="btn primary">Add band</button></div>
     </form>`;
+  paintDraft();
 }
 
+function initFilt(list) {
+  const present = new Set(list.map(r => r.type)), def = [...present].filter(defaultOn);
+  return def.length ? new Set(def) : new Set(present.size ? present : TYPES);
+}
+const typeCounts = list => { const c = {}; list.forEach(r => c[r.type] = (c[r.type] || 0) + 1); return c; };
+const chipsHTML = (counts, filt, attr) => TYPES.filter(t => counts[t]).map(t => `<button type="button" class="chip ${filt.has(t) ? 'on' : ''}" ${attr}="${t}" aria-pressed="${filt.has(t)}">${t}<span>${counts[t]}</span></button>`).join('');
+function draftVisible() {
+  const A = S.add, q = A.fq.trim().toLowerCase();
+  return A.draft.releases.map((r, i) => [r, i]).filter(([r]) => A.filt.has(r.type) && (!q || r.title.toLowerCase().includes(q)));
+}
+function paintCount() {
+  const A = S.add, el = $('#dcount'); if (!el || !A || !A.draft) return;
+  el.textContent = `${A.draft.releases.filter(r => r.include).length} selected · showing ${draftVisible().length} of ${A.draft.releases.length}`;
+}
+function paintChips() { const A = S.add, el = $('#dchips'); if (el) el.innerHTML = chipsHTML(typeCounts(A.draft.releases), A.filt, 'data-ft'); }
+function paintDraft() {
+  const A = S.add; if (!$('#dlist') || !A || !A.draft) return;
+  if (!A.filt) A.filt = initFilt(A.draft.releases);
+  const vis = draftVisible(), shown = vis.slice(0, A.limit), left = vis.length - shown.length;
+  paintChips(); paintCount();
+  $('#dlist').innerHTML = shown.map(([r, i]) => `<div class="drow ${r.include ? '' : 'off'}" data-i="${i}">
+        <input class="c" type="checkbox" data-f="include" ${r.include ? 'checked' : ''} aria-label="Include ${esc(r.title)}">
+        <input class="t" data-f="title" value="${esc(r.title)}" aria-label="Title" autocomplete="off">
+        <input class="y" data-f="year" inputmode="numeric" maxlength="4" value="${r.year || ''}" aria-label="Year" placeholder="Year">
+        <select class="p" data-f="type" aria-label="Type">${TYPES.map(t => `<option ${t === r.type ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`).join('')
+    + (left > 0 ? `<button type="button" class="btn" data-a="moreRows" style="margin-top:8px">Show ${Math.min(150, left)} more (${left} left)</button>` : '')
+    + (!vis.length ? '<p class="hint" style="padding:8px 0">Nothing matches. Turn on more type chips or clear the title filter.</p>' : '');
+}
 async function doSearch(q) {
   const A = S.add; A.q = q; A.msg = ''; A.results = null;
   A.busy = 'Searching MusicBrainz…'; renderAdd();
@@ -765,6 +831,7 @@ async function pickArtist(i) {
   try {
     A.draft.releases = await fetchRGs(a.id, (n, t) => { A.busy = `Loading releases… ${n} of ${t}`; renderAdd(); });
     A.draft.artistMbid = a.id;
+    A.filt = initFilt(A.draft.releases); A.fq = ''; A.limit = 150;
     A.source = 'mb'; A.stage = 'review'; A.busy = ''; renderAdd();
   } catch (e) { A.busy = ''; A.stage = 'search'; A.msg = e && e.http ? `MusicBrainz is busy or refused the request (error ${e.http}). Wait a minute and pick the band again.` : 'The release list took too long to load. Check your connection and pick the band again.'; renderAdd(); }
 }
@@ -842,6 +909,7 @@ const actions = {
   back: () => { if (history.length > 1) history.back(); else go(''); },
   navAdd: () => { S.add = newAdd(); if (S.route.v === 'add') { $('#view').innerHTML = ''; render(); } else go('add'); },
   settings: settingsSheet,
+  zoom: t => { const z = Math.max(0, Math.min(4, zoomLevel() + Number(t.dataset.d))); S.settings = { ...S.settings, zoom: z }; save(); render(); },
   queue: () => { openSheet('Queue', '<p class="hint" style="margin-bottom:6px">Bands you have not rated yet, in the order you plan to dive in.</p><div id="qlist"></div>'); paintQueue(); },
   qmove: t => { moveInQueue(t.dataset.id, t.dataset.d); paintQueue(); render(); },
   qtop: t => { moveInQueue(t.dataset.id, 'top'); render(); toast('Moved to the front of the queue.'); },
@@ -878,27 +946,34 @@ const actions = {
     });
     inp.addEventListener('blur', () => fin(true));
   },
-  manual: () => { const A = S.add; A.draft = { name:A.q, country:'', formed:null, disbanded:null, releases:[] }; A.source = 'manual'; A.stage = 'review'; renderAdd(); },
+  manual: () => { const A = S.add; A.draft = { name:A.q, country:'', formed:null, disbanded:null, releases:[] }; A.filt = new Set(TYPES); A.fq = ''; A.limit = 150; A.source = 'manual'; A.stage = 'review'; renderAdd(); },
   pickArtist: t => pickArtist(+t.dataset.i),
   cancelLookup: () => { const A = S.add; if (A.ctl) A.ctl.abort(); else { A.busy = ''; renderAdd(); } },
   cancelAdd: () => { S.add = newAdd(); renderAdd(); },
-  addDraftRel: () => { S.add.draft.releases.push({ id:rand(), title:'', type:'Album', year:null, date:null, include:true, cover:null }); renderAdd(); const rows = document.querySelectorAll('.drow .t'); rows[rows.length - 1].focus(); }
+  addDraftRel: () => { const A = S.add; A.draft.releases.push({ id:rand(), title:'', type:'Album', year:null, date:null, include:true, cover:null }); A.filt.add('Album'); A.fq = ''; A.limit = A.draft.releases.length + 1; renderAdd(); const rows = document.querySelectorAll('.drow .t'); rows[rows.length - 1].focus(); },
+  fchip: t => { const A = S.add; A.filt.has(t.dataset.ft) ? A.filt.delete(t.dataset.ft) : A.filt.add(t.dataset.ft); A.limit = 150; paintDraft(); },
+  selShown: () => { draftVisible().forEach(([r]) => r.include = true); paintDraft(); },
+  deselShown: () => { draftVisible().forEach(([r]) => r.include = false); paintDraft(); },
+  moreRows: () => { S.add.limit += 150; paintDraft(); },
+  onlyAlbums: () => { const A = S.add; if (!A.draft.releases.some(r => r.type === 'Album')) { toast('This band has no releases typed as Album.'); return; }
+    A.draft.releases.forEach(r => r.include = r.type === 'Album'); A.filt = new Set(['Album']); A.fq = ''; A.limit = 150; const q = $('#fq'); if (q) q.value = ''; paintDraft(); }
 };
-document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (t && actions[t.dataset.a]) actions[t.dataset.a](t, e); });
+document.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (t && actions[t.dataset.a]) actions[t.dataset.a](t, e); else { const c = e.target.closest('[data-ft]'); if (c && S.add && S.add.draft) actions.fchip(c); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('.sheet-wrap')) closeSheet(); });
 document.addEventListener('error', e => { const i = e.target; if (i && i.tagName === 'IMG' && i.classList.contains('cov')) { const d = document.createElement('div'); d.className = 'cov ph'; d.textContent = i.dataset.ph || '?'; i.replaceWith(d); } }, true);
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { S.q = t.value; fillAZ(); return; }
+  if (t.id === 'fq' && S.add) { S.add.fq = t.value; S.add.limit = 150; paintDraft(); return; }
   if (t.dataset && t.dataset.d && S.add && S.add.draft) { const k = t.dataset.d; S.add.draft[k] = (k === 'formed' || k === 'disbanded') ? yearOf(t.value) : t.value; }
   else if (t.dataset && t.dataset.f && S.add && S.add.draft) {
     const row = t.closest('.drow'), r = S.add.draft.releases[+row.dataset.i], k = t.dataset.f;
-    if (k === 'include') { r.include = t.checked; row.classList.toggle('off', !t.checked); const c = S.add.draft.releases.filter(x => x.include).length; const g = $('.grp span:last-child'); if (g) g.textContent = `${c} of ${S.add.draft.releases.length}`; }
+    if (k === 'include') { r.include = t.checked; row.classList.toggle('off', !t.checked); paintCount(); }
     else if (k === 'year') { r.year = yearOf(t.value); r.date = r.year ? String(r.year) : null; }
     else r[k] = t.value;
   }
 });
-document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.f === 'type' && S.add && S.add.draft) S.add.draft.releases[+t.closest('.drow').dataset.i].type = t.value; });
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.f === 'type' && S.add && S.add.draft) { S.add.draft.releases[+t.closest('.drow').dataset.i].type = t.value; S.add.filt.add(t.value); paintChips(); } });
 document.addEventListener('submit', e => {
   if (e.target.id === 'sform') { e.preventDefault(); const q = $('#sq').value.trim(); if (q) doSearch(q); }
   else if (e.target.id === 'rform') { e.preventDefault(); saveDraft(); }
