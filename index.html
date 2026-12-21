@@ -92,6 +92,17 @@ main{padding-bottom:110px}
   display:flex;flex-direction:column;justify-content:space-between;
   background:hsl(var(--h) 24% var(--tile-l));color:var(--tile-fg);border:1px solid hsl(var(--h) 22% var(--tile-bd));
 }
+.tile{position:relative;overflow:hidden}
+.tile.pic{color:#fff;border-color:rgba(255,255,255,.18)}
+.tile .pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.15) 62%,rgba(0,0,0,.5))}
+.tile .tn,.tile .ts{position:relative;z-index:1}
+.tile.pic .tn,.tile.pic .ts{text-shadow:0 1px 3px rgba(0,0,0,.8);opacity:1}
+.mini{overflow:hidden}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}
+.bhead{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
+.bhead .bname{margin:0;min-width:0;flex:1}
+.bpic{width:72px;height:72px;border-radius:18px;object-fit:cover;flex:none;border:1px solid var(--line)}
 .tn{font:700 15px/.95 var(--display);text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .ts{font:600 10px/1 var(--mono);opacity:.8;align-self:flex-end}
 .banner{background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:var(--muted);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -236,6 +247,7 @@ const chrono = (a, b) => sortKey(a).localeCompare(sortKey(b)) || a.title.localeC
 const tierVars = t => `--c:var(--t${t});--f:var(--f${t})`;
 const coverSrc = r => { const c = r.cover || ''; return c.startsWith('asset:') ? '/_blob/' + c.slice(6) : (c.startsWith('data:image/') || c.startsWith('https://')) ? c : ''; };
 const initials = t => (t.match(/[\p{L}\p{N}]/gu) || ['?']).slice(0, 2).join('');
+const bandPic = b => { const r = b.picRid && b.releases.find(x => x.id === b.picRid); return r ? coverSrc(r) : ''; };
 const coverHTML = r => coverSrc(r)
   ? `<img class="cov" src="${esc(coverSrc(r))}" alt="" loading="lazy" data-ph="${esc(initials(r.title))}">`
   : `<div class="cov ph" aria-hidden="true">${esc(initials(r.title))}</div>`;
@@ -317,7 +329,7 @@ function viewTiers(app) {
   const th = S.settings.th;
   const q2 = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
   const range = [`≥${q2(th[0])}`, `≥${q2(th[1])}`, `≥${q2(th[2])}`, `≥${q2(th[3])}`, `<${q2(th[3])}`];
-  const tile = x => `<button class="tile" style="--h:${hue(x.b.name)}" data-a="go" data-go="band-${x.id}"><span class="tn">${esc(x.b.name)}</span><span class="ts">${x.a === null ? '–' : f2(x.a)}</span></button>`;
+  const tile = x => { const pic = bandPic(x.b); return `<button class="tile${pic ? ' pic' : ''}" style="--h:${hue(x.b.name)}" data-a="go" data-go="band-${x.id}">${pic ? `<img class="pimg" src="${esc(pic)}" alt="">` : ''}<span class="tn">${esc(x.b.name)}</span><span class="ts">${x.a === null ? '–' : f2(x.a)}</span></button>`; };
   let html = '';
   if (all.some(x => x.b.example)) html += `<div class="banner">Example bands with made-up scores. <button data-a="rmEx">Remove examples</button></div>`;
   if (S.covJob) html += `<div class="banner">Fetching covers… ${S.covJob.done} of ${S.covJob.total}</div>`;
@@ -343,7 +355,7 @@ function fillAZ() {
   const rated = items.filter(x => x.a !== null).sort(byName), unrated = items.filter(x => x.a === null).sort(byName);
   const row = x => {
     const sub = [x.b.country, x.b.formed ? `${x.b.formed}–${x.b.disbanded || 'present'}` : ''].filter(Boolean).join(' · ');
-    return `<button class="arow" data-a="go" data-go="band-${x.id}"><span class="mini" style="--h:${hue(x.b.name)}">${esc(initials(x.b.name).slice(0, 1))}</span>
+    return `<button class="arow" data-a="go" data-go="band-${x.id}"><span class="mini" style="--h:${hue(x.b.name)}">${bandPic(x.b) ? `<img src="${esc(bandPic(x.b))}" alt="">` : esc(initials(x.b.name).slice(0, 1))}</span>
       <span><span class="an">${esc(x.b.name)}</span><br><span class="sub">${esc(sub)}</span></span>
       <span class="ar" style="${x.a === null ? '' : tierVars(tierOf(x.a)) + ';color:var(--c)'}">${x.a === null ? '–' : f2(x.a)}</span></button>`;
   };
@@ -369,7 +381,7 @@ function viewBand(app, id) {
   if (!rels.length) list = `<p class="hint" style="padding:12px 0">No releases yet.</p>`;
   else if (S.bview === 'chrono') list = rels.map(relRow).join('');
   else TYPES.forEach(ty => { const g = rels.filter(r => r.type === ty); if (g.length) list += `<div class="grp"><span>${ty === 'Other' ? ty : ty + 's'}</span><span>${g.length}</span></div>` + g.map(relRow).join(''); });
-  app.innerHTML = `<h1 class="bname">${esc(b.name)}</h1>
+  app.innerHTML = `<div class="bhead">${bandPic(b) ? `<img class="bpic" src="${esc(bandPic(b))}" alt="">` : ''}<h1 class="bname">${esc(b.name)}</h1></div>
     <div class="hero"><div class="big">${a === null ? '–' : f2(a)}<small>/5</small></div>
       <div>${t ? `<span class="chip" style="${tierVars(t)}">${t} tier</span>` : ''}<div class="sub" style="margin-top:6px">${n} of ${b.releases.length} release${b.releases.length === 1 ? '' : 's'} rated</div></div></div>
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -428,9 +440,10 @@ function relSheet(bid, rid) {
   if (!needEdit()) return;
   const b = S.bands[bid], isNew = !rid;
   const r = isNew ? { id: rand(), title:'', year:null, date:null, type:'Album', score:null, cover:null } : clone(b.releases.find(x => x.id === rid));
-  let blob = null, removed = false, prevURL = '';
+  let blob = null, removed = false, prevURL = '', pic = !isNew && b.picRid === r.id;
   openSheet(isNew ? 'Add release' : 'Edit release', `<form class="form" id="relf">
     <div class="covrow"><div id="cprev">${coverHTML(r)}</div><div class="btnrow"><button type="button" class="btn" id="cpick">Choose cover</button><button type="button" class="btn" id="cdel">Remove</button>${r.mbid ? '<button type="button" class="btn" id="cnet">Fetch online</button>' : ''}</div><input type="file" id="cfile" accept="image/*" hidden></div>
+    <button type="button" class="btn" id="cpic"></button>
     <label class="f">Title<input name="ttl" value="${esc(r.title)}" autocomplete="off" required></label>
     <div class="grid2"><label class="f">Year<input name="yr" inputmode="numeric" maxlength="4" value="${r.year || ''}"></label>
     <label class="f">Type<select name="typ">${TYPES.map(t => `<option ${t === r.type ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -443,13 +456,15 @@ function relSheet(bid, rid) {
       try { blob = await scaleImage(file, 600, .82); removed = false; if (prevURL) URL.revokeObjectURL(prevURL); prevURL = URL.createObjectURL(blob);
         $('#cprev', sh).innerHTML = `<img class="cov" src="${prevURL}" alt="">`; } catch (err) { toast('That image could not be read.'); }
     };
+    const cp = $('#cpic', sh), paintPic = () => { cp.textContent = pic ? '✓ Used as band picture (tap to undo)' : 'Use this cover as the band picture'; };
+    paintPic(); cp.onclick = () => { pic = !pic; paintPic(); };
     const cn = $('#cnet', sh);
     if (cn) cn.onclick = async () => { cn.disabled = true; cn.textContent = 'Fetching…'; try { const res = await fetch(`https://coverartarchive.org/release-group/${r.mbid}/front-500`); if (!res.ok) throw 0; blob = await res.blob(); removed = false; if (prevURL) URL.revokeObjectURL(prevURL); prevURL = URL.createObjectURL(blob); $('#cprev', sh).innerHTML = `<img class="cov" src="${prevURL}" alt="">`; } catch (e) { toast('No cover found for this release.'); } cn.disabled = false; cn.textContent = 'Fetch online'; };
     $('#cdel', sh).onclick = () => { blob = null; removed = true; $('#cprev', sh).innerHTML = coverHTML({ title:f.elements.ttl.value || '?', cover:null }); };
     const rd = $('#rdel', sh);
     if (rd) rd.onclick = () => {
       if (!rd.classList.contains('armed')) { rd.classList.add('armed'); rd.textContent = 'Tap again to delete'; return; }
-      dropCover(r.cover); b.releases = b.releases.filter(x => x.id !== rid); save(bid); closeSheet(); render();
+      dropCover(r.cover); if (b.picRid === rid) delete b.picRid; b.releases = b.releases.filter(x => x.id !== rid); save(bid); closeSheet(); render();
     };
     f.onsubmit = async ev => {
       ev.preventDefault();
@@ -461,6 +476,8 @@ function relSheet(bid, rid) {
       if ((removed || blob) && r.cover && r.cover !== cover) dropCover(r.cover);
       const nr = { ...r, title, type: f.elements.typ.value, year, date: (year !== r.year || !r.date) ? (year ? String(year) : null) : r.date, score: sc, cover };
       if (isNew) b.releases.push(nr); else b.releases[b.releases.findIndex(x => x.id === rid)] = nr;
+      if (pic && cover) b.picRid = nr.id; else if (b.picRid === nr.id) delete b.picRid;
+      if (pic && !cover) toast('Add a cover first to use it as the band picture.');
       save(bid); closeSheet(); render();
     };
   });
@@ -640,13 +657,13 @@ function saveDraft() {
 }
 
 /* ---------- CSV backup ---------- */
-const CSVH = ['band','country','formed','disbanded','release','type','year','date','score','musicbrainz_id'];
+const CSVH = ['band','country','formed','disbanded','release','type','year','date','score','musicbrainz_id','band_picture'];
 function toCSV() {
   const rows = [CSVH];
   Object.values(S.bands).sort((x, y) => x.name.localeCompare(y.name)).forEach(b => {
     const base = [b.name, b.country || '', b.formed || '', b.disbanded || ''];
-    if (!b.releases.length) rows.push([...base, '', '', '', '', '', '']);
-    b.releases.slice().sort(chrono).forEach(r => rows.push([...base, r.title, r.type, r.year || '', r.date || '', typeof r.score === 'number' ? String(r.score) : '', r.mbid || '']));
+    if (!b.releases.length) rows.push([...base, '', '', '', '', '', '', '']);
+    b.releases.slice().sort(chrono).forEach(r => rows.push([...base, r.title, r.type, r.year || '', r.date || '', typeof r.score === 'number' ? String(r.score) : '', r.mbid || '', b.picRid === r.id ? '1' : '']));
   });
   return '\ufeff' + rows.map(r => r.map(v => { v = String(v ?? ''); return /[",;\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
 }
@@ -682,8 +699,10 @@ function importCSV(text) {
     const type = TYPES.find(t => t.toLowerCase() === g(r, 'type').toLowerCase()) || 'Album', mbid = g(r, 'musicbrainz_id') || null;
     const raw = g(r, 'score'), sc = raw === '' ? null : parseScore(raw), year = yearOf(g(r, 'year')), date = g(r, 'date') || (year ? String(year) : null);
     const ex = b.releases.find(x => (mbid && x.mbid === mbid) || (x.title.toLowerCase() === title.toLowerCase() && x.type === type));
+    let rel = ex;
     if (ex) { if (typeof sc === 'number') ex.score = sc; if (!ex.mbid && mbid) ex.mbid = mbid; out.updated++; }
-    else { b.releases.push({ id:rand(), title, type, year, date, score: typeof sc === 'number' ? sc : null, cover:null, mbid }); out.added++; }
+    else { rel = { id:rand(), title, type, year, date, score: typeof sc === 'number' ? sc : null, cover:null, mbid }; b.releases.push(rel); out.added++; }
+    if (g(r, 'band_picture') === '1') b.picRid = rel.id;
   });
   save(); out.ids = [...out.ids]; return out;
 }
@@ -712,12 +731,22 @@ const actions = {
     const inp = document.createElement('input');
     Object.assign(inp, { className:'score-in', type:'text', value: typeof r.score === 'number' ? r.score : '' });
     inp.setAttribute('inputmode', 'decimal'); inp.setAttribute('aria-label', 'Score for ' + r.title); inp.placeholder = '0,5–5';
-    t.replaceWith(inp); inp.focus(); inp.select();
+    t.replaceWith(inp);
+    const rows = [...document.querySelectorAll('.rel')], me = rows.findIndex(el => el.contains(inp)), nb = me >= 0 && rows[me + 1] && rows[me + 1].querySelector('.score');
+    const nextRid = nb ? nb.dataset.rid : null;
+    inp.setAttribute('enterkeyhint', nextRid ? 'next' : 'done');
+    inp.focus(); inp.select();
     let done = false;
-    const fin = ok => { if (done) return; done = true;
-      if (ok) { const v = parseScore(inp.value); if (v === undefined) toast('Scores run from 0 to 5, in half stars.'); else if (v !== r.score) { r.score = v; save(S.route.id); } }
-      inp.remove(); render(); };
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); fin(true); } else if (e.key === 'Escape') fin(false); });
+    const fin = (ok, adv) => { if (done) return; done = true;
+      let bad = false;
+      if (ok) { const v = parseScore(inp.value); if (v === undefined) { bad = true; toast('Scores run from 0 to 5, in half stars.'); } else if (v !== r.score) { r.score = v; save(S.route.id); } }
+      inp.remove(); render();
+      if (adv && !bad && nextRid) { const n = document.querySelector(`.score[data-rid="${nextRid}"]`); if (n) { n.scrollIntoView({ block:'center' }); actions.score(n); } }
+    };
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey)) { e.preventDefault(); fin(true, true); }
+      else if (e.key === 'Escape') fin(false);
+    });
     inp.addEventListener('blur', () => fin(true));
   },
   manual: () => { const A = S.add; A.draft = { name:A.q, country:'', formed:null, disbanded:null, releases:[] }; A.source = 'manual'; A.stage = 'review'; renderAdd(); },
