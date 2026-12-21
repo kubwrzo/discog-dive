@@ -118,6 +118,13 @@ main{padding-bottom:110px}
 .qrow .ico{width:40px;height:40px}
 .qrow .btn{height:36px;padding:0 10px;font-size:13px}
 .ico[disabled],.btn[disabled]{opacity:.3;cursor:default}
+.mrow{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.mrow input{width:22px;height:22px;accent-color:var(--fg);padding:0}
+.mt b{font-weight:600;overflow-wrap:anywhere}
+.mt small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.mrow.off .mt{opacity:.5;text-decoration:line-through}
+.mfoot{position:sticky;bottom:0;background:var(--surface);padding:12px 0 0;margin-top:8px;display:flex;gap:8px}
+.mfoot .btn{flex:1}
 .tile.pic .tn,.tile.pic .ts{text-shadow:0 1px 3px rgba(0,0,0,.8);opacity:1}
 .mini{overflow:hidden}
 .mini img{width:100%;height:100%;object-fit:cover;display:block}
@@ -421,7 +428,8 @@ function viewBand(app, id) {
     <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     <div class="seg" role="group" aria-label="Release order"><button data-a="seg" data-v="chrono" aria-pressed="${S.bview === 'chrono'}">Chronological</button><button data-a="seg" data-v="type" aria-pressed="${S.bview === 'type'}">By type</button></div>
     ${list}${S.covJob && S.covJob.id === id ? `<div class="note">Fetching covers… ${S.covJob.done} of ${S.covJob.total}</div>` : b.releases.some(r => r.mbid && !r.cover) ? '<button class="btn addrel" data-a="getCovers">Fetch missing covers</button>' : ''}
-    <button class="btn addrel" data-a="addRel">Add a release</button>`;
+    <button class="btn addrel" data-a="manage">Add or remove releases</button>
+    <button class="btn addrel" data-a="addRel">Add a release by hand</button>`;
 }
 
 /* ---------- toast & sheets ---------- */
@@ -579,6 +587,67 @@ function moveInQueue(id, d) {
   S.settings = { ...S.settings, queue: ids }; save();
 }
 
+/* ---------- manage releases ---------- */
+function manageSheet(bid) {
+  const b = S.bands[bid]; if (!b) return;
+  const keep = new Set(b.releases.map(r => r.id)), pick = new Set();
+  let extra = null, artistRes = null, msg = '', busy = '', armed = false, root = null;
+  const live = () => root && document.body.contains(root);
+  const exists = r => b.releases.some(x => (r.mbid && x.mbid === r.mbid) || (x.title.toLowerCase() === r.title.toLowerCase() && x.type === r.type));
+  const rels = b.releases.slice().sort(chrono);
+  const line = r => [r.year || 'Year unknown', r.type, typeof r.score === 'number' ? 'rated ' + f1(r.score) : ''].filter(Boolean).join(' · ');
+  const paint = () => {
+    if (!live()) return;
+    let h = `<h3 style="margin-top:4px">In your list</h3><div id="mkeep">${rels.map(r => `<label class="mrow ${keep.has(r.id) ? '' : 'off'}"><input type="checkbox" data-k="${r.id}" ${keep.has(r.id) ? 'checked' : ''}><span class="mt"><b>${esc(r.title)}</b><small>${esc(line(r))}</small></span></label>`).join('') || '<p class="hint">No releases yet.</p>'}</div>
+      <p class="hint" style="margin-top:6px">Untick a release to remove it when you save.</p><h3>More from MusicBrainz</h3>`;
+    if (busy) h += `<div class="busy"><span class="dots"><i></i><i></i><i></i></span><span>${esc(busy)}</span></div>`;
+    else if (artistRes) h += `<p class="hint">Which one is ${esc(b.name)}?</p><div class="res">${artistRes.map((a, i) => `<button class="resbtn" type="button" data-art="${i}"><b>${esc(a.name)}</b><span>${esc([a.disambiguation, a.type, regionName(a.country) || a.country, a['life-span'] && a['life-span'].begin ? a['life-span'].begin.slice(0, 4) : ''].filter(Boolean).join(' · '))}</span></button>`).join('')}</div>`;
+    else if (extra) h += extra.length ? `<div id="mextra">${extra.map((r, i) => `<label class="mrow"><input type="checkbox" data-x="${i}" ${pick.has(i) ? 'checked' : ''}><span class="mt"><b>${esc(r.title)}</b><small>${esc(line(r))}</small></span></label>`).join('')}</div><p class="hint" style="margin-top:6px">Tick the ones to add.</p>` : '<p class="hint">Nothing else listed on MusicBrainz for this band.</p>';
+    else h += `<p class="hint">Missed a release when adding the band, such as an EP, live album or single? Load the full list from MusicBrainz and tick what to add.</p><button class="btn" type="button" id="mload">${b.mbid ? 'Load other releases' : 'Find this band on MusicBrainz'}</button>`;
+    if (msg) h += `<div class="note">${esc(msg)}</div>`;
+    h += `<div class="mfoot"><button class="btn" type="button" id="mcancel">Cancel</button><button class="btn primary" type="button" id="msave"></button></div>`;
+    $('#mg', root).innerHTML = h; label();
+  };
+  const label = () => { const sv = $('#msave', root); if (!sv) return; const rem = rels.length - keep.size; sv.classList.remove('armed'); sv.textContent = pick.size || rem ? `Save${pick.size ? ' · add ' + pick.size : ''}${rem ? ' · remove ' + rem : ''}` : 'Done'; };
+  const loadExtra = async () => {
+    busy = 'Loading releases…'; msg = ''; paint();
+    try { const all = await fetchRGs(b.mbid, (n, t) => { busy = `Loading releases… ${n} of ${t}`; paint(); }); extra = all.filter(r => !exists(r)); pick.clear(); }
+    catch (e) { msg = e && e.http ? `MusicBrainz is busy or refused the request (error ${e.http}). Wait a minute and try again.` : 'Could not reach MusicBrainz. Check your connection and try again.'; }
+    busy = ''; paint();
+  };
+  openSheet('Manage releases', '<div id="mg"></div>', sh => {
+    root = sh; paint();
+    sh.addEventListener('change', e => {
+      const t = e.target; armed = false;
+      if (t.dataset.k) { t.checked ? keep.add(t.dataset.k) : keep.delete(t.dataset.k); t.closest('.mrow').classList.toggle('off', !t.checked); }
+      else if (t.dataset.x) { t.checked ? pick.add(+t.dataset.x) : pick.delete(+t.dataset.x); }
+      label();
+    });
+    sh.addEventListener('click', async e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.id === 'mcancel') { closeSheet(); return; }
+      if (t.id === 'mload') {
+        if (b.mbid) { loadExtra(); return; }
+        busy = 'Searching MusicBrainz…'; msg = ''; paint();
+        try { const j = await mbFetch(`https://musicbrainz.org/ws/2/artist/?query=${encodeURIComponent('artist:"' + b.name.replace(/"/g, '') + '"')}&fmt=json&limit=8`); artistRes = j.artists || []; if (!artistRes.length) msg = 'Nothing on MusicBrainz under that name.'; }
+        catch (err) { msg = 'Could not reach MusicBrainz. Check your connection and try again.'; }
+        busy = ''; paint(); return;
+      }
+      if (t.dataset.art !== undefined) { const a = artistRes[+t.dataset.art]; if (!a) return; b.mbid = a.id; save(); artistRes = null; loadExtra(); return; }
+      if (t.id === 'msave') {
+        const rem = b.releases.filter(r => !keep.has(r.id)), rated = rem.filter(r => typeof r.score === 'number').length;
+        if (rated && !armed) { armed = true; t.classList.add('armed'); t.textContent = `Tap again: delete ${rated} rated release${rated === 1 ? '' : 's'}`; return; }
+        b.releases = b.releases.filter(r => keep.has(r.id));
+        if (b.picRid && !keep.has(b.picRid)) delete b.picRid;
+        const added = (extra || []).filter((r, i) => pick.has(i)).map(r => ({ id:r.id, title:r.title, type:r.type, year:r.year, date:r.date, score:null, cover:null, mbid:r.mbid }));
+        b.releases.push(...added); save(); closeSheet(); render();
+        if (added.length) { toast(`Added ${added.length} release${added.length === 1 ? '' : 's'}. Fetching covers…`); fetchCovers(bid).then(n => { if (n) toast(`Got ${n} cover${n === 1 ? '' : 's'}.`); }); }
+        else if (rem.length) toast(`Removed ${rem.length} release${rem.length === 1 ? '' : 's'}.`);
+      }
+    });
+  });
+}
+
 /* ---------- examples ---------- */
 function loadExamples() {
   if (!needEdit()) return;
@@ -678,21 +747,24 @@ async function doSearch(q) {
     else { A.busy = ''; A.msg = 'Could not reach MusicBrainz. Check your connection and search again, or enter the details manually.'; renderAdd(); }
   }
 }
+async function fetchRGs(artistId, progress) {
+  let off = 0, total = 1, all = [];
+  while (off < total && off < 1000) {
+    const j = await mbFetch(`https://musicbrainz.org/ws/2/release-group?artist=${artistId}&limit=100&offset=${off}&fmt=json`);
+    total = j['release-group-count'] || 0; all = all.concat(j['release-groups'] || []); off += 100;
+    if (off < total && progress) progress(all.length, total);
+  }
+  return all.map(rg => { const type = mapType(rg), date = rg['first-release-date'] || '';
+    return { id:rand(), title:rg.title, type, year:yearOf(date), date:date || null, include:defaultOn(type), cover:null, mbid:rg.id }; }).sort(chrono);
+}
 async function pickArtist(i) {
   const A = S.add, a = A.results[i]; if (!a) return;
   const ls = a['life-span'] || {};
   A.draft = { name:a.name, country: regionName(a.country), formed: yearOf(ls.begin), disbanded: ls.ended ? yearOf(ls.end) : null, releases:[] };
   A.busy = 'Loading releases…'; renderAdd();
   try {
-    let off = 0, total = 1, all = [];
-    while (off < total && off < 1000) {
-      const j = await mbFetch(`https://musicbrainz.org/ws/2/release-group?artist=${a.id}&limit=100&offset=${off}&fmt=json`);
-      total = j['release-group-count'] || 0; all = all.concat(j['release-groups'] || []); off += 100;
-      if (off < total) { A.busy = `Loading releases… ${all.length} of ${total}`; renderAdd(); }
-    }
-    A.draft.releases = all.map(rg => { const type = mapType(rg), date = rg['first-release-date'] || '';
-      return { id:rand(), title:rg.title, type, year:yearOf(date), date:date || null, include:defaultOn(type), cover:null, mbid:rg.id }; })
-      .sort(chrono);
+    A.draft.releases = await fetchRGs(a.id, (n, t) => { A.busy = `Loading releases… ${n} of ${t}`; renderAdd(); });
+    A.draft.artistMbid = a.id;
     A.source = 'mb'; A.stage = 'review'; A.busy = ''; renderAdd();
   } catch (e) { A.busy = ''; A.stage = 'search'; A.msg = e && e.http ? `MusicBrainz is busy or refused the request (error ${e.http}). Wait a minute and pick the band again.` : 'The release list took too long to load. Check your connection and pick the band again.'; renderAdd(); }
 }
@@ -703,18 +775,18 @@ function saveDraft() {
   if (dup) { toast(`${name} is already in your list.`); S.add = null; go('band-' + dup[0]); return; }
   const id = 'b' + rand();
   S.bands[id] = { name, country:d.country.trim(), formed:d.formed || null, disbanded:d.disbanded || null,
-    releases: d.releases.filter(r => r.include && r.title.trim()).map(r => ({ id:r.id, title:r.title.trim(), type:r.type, year:r.year || null, date: r.date && yearOf(r.date) === r.year ? r.date : (r.year ? String(r.year) : null), score:null, cover:null, mbid:r.mbid || null })) };
+    releases: d.releases.filter(r => r.include && r.title.trim()).map(r => ({ id:r.id, title:r.title.trim(), type:r.type, year:r.year || null, date: r.date && yearOf(r.date) === r.year ? r.date : (r.year ? String(r.year) : null), score:null, cover:null, mbid:r.mbid || null })), mbid:d.artistMbid || null };
   save(); S.add = null; toast('Band added. Fetching covers…'); go('band-' + id); fetchCovers(id).then(n => { if (n) toast(`Got ${n} cover${n === 1 ? '' : 's'}.`); });
 }
 
 /* ---------- CSV backup ---------- */
-const CSVH = ['band','country','formed','disbanded','release','type','year','date','score','musicbrainz_id','band_picture','queue_position'];
+const CSVH = ['band','country','formed','disbanded','release','type','year','date','score','musicbrainz_id','band_picture','queue_position','artist_mbid'];
 function toCSV() {
   const rows = [CSVH], qi = queueIds();
   Object.entries(S.bands).sort((x, y) => x[1].name.localeCompare(y[1].name)).forEach(([id, b]) => {
     const base = [b.name, b.country || '', b.formed || '', b.disbanded || ''], qp = qi.indexOf(id) >= 0 ? String(qi.indexOf(id) + 1) : '';
-    if (!b.releases.length) rows.push([...base, '', '', '', '', '', '', '', '']);
-    b.releases.slice().sort(chrono).forEach(r => rows.push([...base, r.title, r.type, r.year || '', r.date || '', typeof r.score === 'number' ? String(r.score) : '', r.mbid || '', b.picRid === r.id ? '1' : '', qp]));
+    if (!b.releases.length) rows.push([...base, '', '', '', '', '', '', '', '', b.mbid || '']);
+    b.releases.slice().sort(chrono).forEach(r => rows.push([...base, r.title, r.type, r.year || '', r.date || '', typeof r.score === 'number' ? String(r.score) : '', r.mbid || '', b.picRid === r.id ? '1' : '', qp, b.mbid || '']));
   });
   return '\ufeff' + rows.map(r => r.map(v => { v = String(v ?? ''); return /[",;\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n');
 }
@@ -744,7 +816,7 @@ function importCSV(text) {
     const name = g(r, 'band'); if (!name) return;
     let id = byName[name.toLowerCase()];
     if (!id) { id = 'b' + rand(); S.bands[id] = { name, country:g(r, 'country'), formed:yearOf(g(r, 'formed')), disbanded:yearOf(g(r, 'disbanded')), releases:[] }; byName[name.toLowerCase()] = id; out.bands++; }
-    const b = S.bands[id]; out.ids.add(id); const qp = parseInt(g(r, 'queue_position'), 10); if (qp > 0) qpos[id] = qp;
+    const b = S.bands[id]; out.ids.add(id); const qp = parseInt(g(r, 'queue_position'), 10); if (qp > 0) qpos[id] = qp; if (!b.mbid && g(r, 'artist_mbid')) b.mbid = g(r, 'artist_mbid');
     if (!b.country) b.country = g(r, 'country'); if (!b.formed) b.formed = yearOf(g(r, 'formed')); if (!b.disbanded) b.disbanded = yearOf(g(r, 'disbanded'));
     const title = g(r, 'release'); if (!title) return;
     const type = TYPES.find(t => t.toLowerCase() === g(r, 'type').toLowerCase()) || 'Album', mbid = g(r, 'musicbrainz_id') || null;
@@ -779,6 +851,7 @@ const actions = {
   seg: t => { S.bview = t.dataset.v; render(); },
   editBand: () => bandSheet(S.route.id),
   addRel: () => relSheet(S.route.id, null),
+  manage: () => manageSheet(S.route.id),
   editRel: t => relSheet(S.route.id, t.dataset.rid),
   loadEx: loadExamples, rmEx: removeExamples,
   score: t => {

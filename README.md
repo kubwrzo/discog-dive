@@ -1,6 +1,6 @@
 # Discography dives
 
-A phone-first app for rating discographies release by release and ranking bands into S to D tiers.
+A phone-first app for rating metal discographies release by release and ranking bands into S to D tiers.
 
 It runs entirely in your browser. There is no account, no server and no tracking. Install it to your home screen and your ratings stay on your device.
 
