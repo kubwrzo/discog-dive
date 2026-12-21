@@ -317,7 +317,7 @@ function viewTiers(app) {
   const th = S.settings.th;
   const q2 = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
   const range = [`≥${q2(th[0])}`, `≥${q2(th[1])}`, `≥${q2(th[2])}`, `≥${q2(th[3])}`, `<${q2(th[3])}`];
-  const tile = x => `<button class="tile" style="--h:${hue(x.b.name)}" data-a="go" data-go="band-${x.id}"><span class="tn">${esc(x.b.name)}</span><span class="ts">${x.a === null ? '–' : f1(x.a)}</span></button>`;
+  const tile = x => `<button class="tile" style="--h:${hue(x.b.name)}" data-a="go" data-go="band-${x.id}"><span class="tn">${esc(x.b.name)}</span><span class="ts">${x.a === null ? '–' : f2(x.a)}</span></button>`;
   let html = '';
   if (all.some(x => x.b.example)) html += `<div class="banner">Example bands with made-up scores. <button data-a="rmEx">Remove examples</button></div>`;
   if (S.covJob) html += `<div class="banner">Fetching covers… ${S.covJob.done} of ${S.covJob.total}</div>`;
@@ -345,7 +345,7 @@ function fillAZ() {
     const sub = [x.b.country, x.b.formed ? `${x.b.formed}–${x.b.disbanded || 'present'}` : ''].filter(Boolean).join(' · ');
     return `<button class="arow" data-a="go" data-go="band-${x.id}"><span class="mini" style="--h:${hue(x.b.name)}">${esc(initials(x.b.name).slice(0, 1))}</span>
       <span><span class="an">${esc(x.b.name)}</span><br><span class="sub">${esc(sub)}</span></span>
-      <span class="ar" style="${x.a === null ? '' : tierVars(tierOf(x.a)) + ';color:var(--c)'}">${x.a === null ? '–' : f1(x.a)}</span></button>`;
+      <span class="ar" style="${x.a === null ? '' : tierVars(tierOf(x.a)) + ';color:var(--c)'}">${x.a === null ? '–' : f2(x.a)}</span></button>`;
   };
   let html = '', last = '';
   rated.forEach(x => { const L = (x.b.name.normalize('NFD')[0] || '#').toUpperCase(); const k = /[A-Z]/.test(L) ? L : '#'; if (k !== last) { html += `<div class="letter">${k}</div>`; last = k; } html += row(x); });
